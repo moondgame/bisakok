@@ -10,8 +10,8 @@ tailwind.config = {
             ink: '#0F172A',
             paper: '#FAFAFA',
             accent: {
-              DEFAULT: '#E8571A',
-              dark: '#C9440D',
+              DEFAULT: '#C9440D',
+              dark: '#A83709',
               soft: '#FFF4EE',
               border: '#FCD5C3'
             }

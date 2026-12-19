@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me;" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me;" />
   <link rel="icon" type="image/png" href="assets/images/favicon.png" />
   <link rel="apple-touch-icon" href="assets/images/logo-bisakok.png" />
   <meta name="description" content="Layanan pendamping personal, teman jalan, teman makan, antar-jemput, hingga titip barang di Lombok & sekitarnya. Harga transparan, jadwal rapi, bisa pesan langsung via WhatsApp." />
@@ -25,15 +25,16 @@
   <meta name="twitter:description" content="Urusan beres, waktu kamu tetap utuh. Jasa personal, teman jalan, antar-jemput & titip barang di Lombok." />
   <meta name="twitter:image" content="https://moondgame.github.io/bisakok/assets/images/og-preview.jpg" />
   <title>BisaKok — Jasa Personal & Pendamping Profesional</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <link rel="preload" as="image" href="assets/images/hero-cafe.webp" fetchpriority="high" type="image/webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer crossorigin="anonymous" src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer crossorigin="anonymous" src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="js/tailwind-config.js"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -72,7 +73,7 @@
   <header class="fixed top-3 sm:top-4 left-0 right-0 z-40 px-4 sm:px-6 pointer-events-none">
     <div class="pointer-events-auto mx-auto max-w-5xl bg-white/90 backdrop-blur-xl shadow-lift rounded-full px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 ring-1 ring-ink/5">
       <a href="#beranda" class="flex items-center gap-2.5 pl-1 shrink-0">
-        <img src="assets/images/logo-bisakok.png" alt="Logo BisaKok" class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0 bg-white" />
+        <img src="assets/images/logo-bisakok.webp" alt="Logo BisaKok" width="36" height="36" decoding="async" class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0 bg-white" />
         <div class="leading-none">
           <div id="header-brand" class="font-display font-extrabold text-base sm:text-lg tracking-tight text-ink">Bisa<span class="text-accent">Kok</span></div>
           <div class="flex items-center gap-1.5 mt-0.5">
@@ -109,7 +110,7 @@
             <span id="hero-status-label">Tersedia — Siap Menerima Pesanan</span>
           </div>
 
-          <h1 class="word-reveal font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-ink leading-[1.06]">
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-ink leading-[1.06]">
             Urusan Beres.<br />
             Waktu Kamu <span class="text-accent">Tetap Utuh.</span>
           </h1>
@@ -158,7 +159,7 @@
         <!-- Right Editorial Visual Frame -->
         <div class="lg:col-span-6 relative">
           <div class="editorial-frame relative rounded-3xl overflow-hidden border border-slate-200/80 shadow-soft bg-slate-100 aspect-[4/3]">
-            <img src="assets/images/hero-cafe.jpg" alt="Suasana santai layanan teman jalan BisaKok" class="w-full h-full object-cover" />
+            <img src="assets/images/hero-cafe.webp" alt="Suasana santai layanan teman jalan BisaKok" width="800" height="600" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent"></div>
             <!-- Minimal floating status card -->
             <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-xs bg-white rounded-2xl p-3.5 shadow-lift flex items-center gap-3">
@@ -330,15 +331,15 @@
 
   <!-- FOOTER -->
   <footer class="bg-[#1C1917] text-stone-400 py-8 px-4 sm:px-6">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-300">
       <div class="flex items-center gap-2">
-        <img src="assets/images/logo-bisakok.png" alt="Logo BisaKok" class="w-6 h-6 rounded-md object-cover bg-white" /><span class="font-display font-extrabold text-base text-white">Bisa<span class="text-accent">Kok</span></span>
+        <img src="assets/images/logo-bisakok.webp" alt="Logo BisaKok" width="24" height="24" decoding="async" class="w-6 h-6 rounded-md object-cover bg-white" /><span class="font-display font-extrabold text-base text-white">Bisa<span class="text-orange-400">Kok</span></span>
         <span>·</span>
         <span>Jasa Personal &amp; Pendamping Profesional</span>
       </div>
       <div class="flex flex-wrap items-center gap-4 font-medium">
-        <button type="button" data-action="open-tracking" class="hover:text-ink transition">Cek Pesanan</button>
-        <button type="button" id="share-link-btn" class="hover:text-ink transition">Salin Link</button>
+        <button type="button" data-action="open-tracking" class="hover:text-white transition">Cek Pesanan</button>
+        <button type="button" id="share-link-btn" class="hover:text-white transition">Salin Link</button>
 
       </div>
       <div>&copy; 2026 BisaKok</div>
@@ -424,7 +425,7 @@
     <div class="bg-white w-full sm:max-w-4xl max-h-[94vh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-lift flex flex-col overflow-hidden step-enter">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
         <div class="flex items-center gap-2.5">
-          <img src="assets/images/logo-bisakok.png" alt="BisaKok" class="w-8 h-8 rounded-lg object-cover bg-white ring-1 ring-slate-200 shrink-0" />
+          <img src="assets/images/logo-bisakok.webp" alt="BisaKok" width="32" height="32" decoding="async" class="w-8 h-8 rounded-lg object-cover bg-white ring-1 ring-slate-200 shrink-0" />
           <div>
             <h2 class="font-display text-base font-extrabold text-ink">Panel Admin BisaKok</h2>
             <p class="text-[11px] text-slate-500">Pesanan, slot kapasitas atomik, promo &amp; ulasan</p>
@@ -458,6 +459,6 @@
     </div>
   </div>
 
-  <script src="js/app.js"></script>
+  <script defer src="js/app.min.js"></script>
 </body>
 </html>

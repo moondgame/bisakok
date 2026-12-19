@@ -60,56 +60,56 @@
           id: 'pacar-sewaan', category_id: 'pendamping', name: 'Pacar Sewaan', slug: 'pacar-sewaan',
           short_description: 'Pendamping kencan, kondangan, acara keluarga, atau kebutuhan foto profesional.',
           price: 100000, duration_minutes: 120, badge: 'Paling Laris',
-          icon: 'heart', image_url: 'assets/images/service-teman-jalan.jpg',
+          icon: 'heart', image_url: 'assets/images/service-teman-jalan.webp',
           order_count: 142, is_active: true
         },
         {
           id: 'teman-jalan', category_id: 'aktivitas', name: 'Teman Jalan', slug: 'teman-jalan',
           short_description: 'Eksplor pantai Lombok, mall, atau kafe favorit tanpa merasa canggung.',
           price: 75000, duration_minutes: 120, badge: 'Favorit',
-          icon: 'compass', image_url: 'assets/images/hero-cafe.jpg',
+          icon: 'compass', image_url: 'assets/images/hero-cafe.webp',
           order_count: 128, is_active: true
         },
         {
           id: 'teman-makan', category_id: 'pendamping', name: 'Teman Makan', slug: 'teman-makan',
           short_description: 'Teman ngopi, brunch, atau kuliner malam dengan obrolan santai dan nyambung.',
           price: 50000, duration_minutes: 90, badge: '',
-          icon: 'utensils', image_url: 'assets/images/service-teman-makan.jpg',
+          icon: 'utensils', image_url: 'assets/images/service-teman-makan.webp',
           order_count: 94, is_active: true
         },
         {
           id: 'jemput-antar', category_id: 'logistik', name: 'Jemput & Antar', slug: 'jemput-antar',
           short_description: 'Antar-jemput pribadi tepat waktu ke bandara, kampus, kantor, atau acara.',
           price: 35000, duration_minutes: 60, badge: 'Cepat',
-          icon: 'car', image_url: 'assets/images/service-jemput-antar.jpg',
+          icon: 'car', image_url: 'assets/images/service-jemput-antar.webp',
           order_count: 118, is_active: true
         },
         {
           id: 'teman-ngobrol', category_id: 'pendamping', name: 'Teman Ngobrol', slug: 'teman-ngobrol',
           short_description: 'Ruang aman untuk curhat, diskusi ide, atau sekadar teman bicara online/offline.',
           price: 40000, duration_minutes: 60, badge: '',
-          icon: 'message-square-heart', image_url: 'assets/images/service-teman-ngobrol.jpg',
+          icon: 'message-square-heart', image_url: 'assets/images/service-teman-ngobrol.webp',
           order_count: 86, is_active: true
         },
         {
           id: 'teman-main', category_id: 'aktivitas', name: 'Teman Main / Nongkrong', slug: 'teman-main',
           short_description: 'Partner mabar game, olahraga ringan, atau hangout akhir pekan bersama.',
           price: 60000, duration_minutes: 120, badge: '',
-          icon: 'gamepad-2', image_url: 'assets/images/service-teman-main.jpg',
+          icon: 'gamepad-2', image_url: 'assets/images/service-teman-main.webp',
           order_count: 72, is_active: true
         },
         {
           id: 'titip-antar', category_id: 'logistik', name: 'Titip & Antar Barang', slug: 'titip-antar',
           short_description: 'Belanja titipan, kirim paket mendadak, atau ambil dokumen penting dalam kota.',
           price: 25000, duration_minutes: 45, badge: 'Hemat',
-          icon: 'package', image_url: 'assets/images/service-titip-antar.jpg',
+          icon: 'package', image_url: 'assets/images/service-titip-antar.webp',
           order_count: 109, is_active: true
         },
         {
           id: 'request-lainnya', category_id: 'custom', name: 'Request Lainnya', slug: 'request-lainnya',
           short_description: 'Kebutuhan khusus yang belum ada di daftar? Ceritakan detailnya, siap diatur.',
           price: 50000, duration_minutes: 60, badge: 'Fleksibel',
-          icon: 'sparkles', image_url: 'assets/images/service-request-lainnya.jpg',
+          icon: 'sparkles', image_url: 'assets/images/service-request-lainnya.webp',
           order_count: 64, is_active: true
         }
       ];
@@ -430,7 +430,7 @@
         var pBar = document.getElementById('promo-bar');
         if (promo && promo.active && promo.text) {
           pBar.classList.remove('hidden');
-          pBar.style.backgroundColor = '#E8571A';
+          pBar.style.backgroundColor = '#C9440D';
           pBar.innerHTML = '<div><div class="font-bold text-sm">' + esc(promo.text) + '</div>' + (promo.sub ? '<div class="text-xs text-white/85">' + esc(promo.sub) + '</div>' : '') + '</div>';
         } else { pBar.classList.add('hidden'); }
 
@@ -448,7 +448,7 @@
         }
         wrap.innerHTML = active.slice(0, 3).map(function (p) {
           var valTxt = p.discount_type === 'PERCENT' ? (p.discount_value + '%') : rupiah(p.discount_value);
-          return '<button type="button" data-copy="' + esc(p.code) + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent-soft text-accent font-mono font-bold text-[11px] hover:bg-accent hover:text-white transition">' +
+          return '<button type="button" data-copy="' + esc(p.code) + '" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-accent-soft text-accent-dark font-mono font-bold text-[11px] hover:bg-accent hover:text-white transition">' +
             esc(p.code) + ' (' + valTxt + ') · <span class="font-sans font-medium">' + esc(formatPromoRemaining(p.valid_until)) + '</span></button>';
         }).join('');
       }
@@ -490,7 +490,7 @@
             '<div>' +
               (hasImg
                 ? '<div class="editorial-frame relative aspect-[4/3] bg-slate-100 overflow-hidden">' +
-                    '<img src="' + s.image_url + '" alt="' + esc(s.name) + '" loading="lazy" class="w-full h-full object-cover" />' +
+                    '<img src="' + s.image_url + '" alt="' + esc(s.name) + '" width="640" height="480" loading="lazy" decoding="async" class="w-full h-full object-cover" />' +
                     (s.badge ? '<span class="absolute top-3 left-3 text-[10px] font-bold uppercase tracking-wide px-2.5 py-1 rounded-full bg-white text-ink shadow-sm">' + esc(s.badge) + '</span>' : '') +
                   '</div>'
                 : '<div class="p-4 pb-0 flex items-center justify-between">' +
@@ -562,7 +562,7 @@
             '</div>' +
             '<div class="flex items-center gap-3 mt-5 pt-3 border-t border-slate-100">' +
               '<div class="w-9 h-9 rounded-full bg-ink text-white font-display font-bold text-xs flex items-center justify-center shrink-0">' + esc(init) + '</div>' +
-              '<div><div class="text-sm font-bold text-ink">' + esc(r.nama) + '</div><div class="text-[11px] text-slate-500">' + esc(r.layanan) + '</div></div>' +
+              '<div><div class="text-sm font-bold text-ink">' + esc(r.nama) + '</div><div class="text-[11px] text-slate-600">' + esc(r.layanan) + '</div></div>' +
             '</div>' +
           '</div>';
         }).join('');
@@ -1378,8 +1378,20 @@
             state.selectedIds = {}; state.selectedAddons = {}; state.appliedPromo = ''; state.promoInput = '';
             state.step = 5;
             renderServices(); renderBookingStep();
+            var fireConfetti = function () {
+              if (window.confetti) {
+                window.confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 }, colors: ['#C9440D', '#0F172A', '#10B981'] });
+              }
+            };
             if (window.confetti) {
-              window.confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 }, colors: ['#E8571A', '#0F172A', '#10B981'] });
+              fireConfetti();
+            } else {
+              var cs = document.createElement('script');
+              cs.src = 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js';
+              cs.crossOrigin = 'anonymous';
+              cs.async = true;
+              cs.onload = fireConfetti;
+              document.head.appendChild(cs);
             }
           }, 550);
         } else if (e.target.closest('#adm-clear-audit-btn')) {
@@ -1861,7 +1873,8 @@
       });
 
       /* ════ LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER ════ */
-      if (window.Lenis) {
+      var initLenis = function () {
+        if (!window.Lenis || lenis) return;
         lenis = new window.Lenis({
           lerp: 0.085,
           smoothWheel: true,
@@ -1893,6 +1906,11 @@
             }
           });
         });
+      };
+      if (document.readyState === 'complete') {
+        requestAnimationFrame(initLenis);
+      } else {
+        window.addEventListener('load', function () { requestAnimationFrame(initLenis); }, { once: true });
       }
 
       // Lenis pause/resume is handled inside lockPageScroll() / unlockPageScroll() above.
@@ -1964,16 +1982,16 @@
           );
         });
 
-        // Initial service cards stagger reveal
+        // Initial service cards subtle lift reveal (stays visible for fast paint)
         window.gsap.fromTo('.svc-anim-card',
-          { opacity: 0, y: 26, scale: 0.97 },
+          { y: 16 },
           {
-            opacity: 1, y: 0, scale: 1,
-            duration: 0.65, stagger: 0.07, ease: 'power3.out',
+            y: 0,
+            duration: 0.45, stagger: 0.05, ease: 'power3.out',
             clearProps: 'transform',
             scrollTrigger: {
               trigger: '#services-grid',
-              start: 'top 85%',
+              start: 'top 92%',
               toggleActions: 'play none none none'
             }
           }
