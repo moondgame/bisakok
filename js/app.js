@@ -80,28 +80,28 @@
           id: 'teman-ngobrol', category_id: 'pendamping', name: 'Teman Ngobrol', slug: 'teman-ngobrol',
           short_description: 'Ruang aman untuk curhat, diskusi ide, atau sekadar teman bicara online/offline.',
           price: 40000, duration_minutes: 60, badge: '',
-          icon: 'message-square-heart', image_url: '',
+          icon: 'message-square-heart', image_url: 'assets/images/service-teman-ngobrol.jpg',
           order_count: 86, is_active: true
         },
         {
           id: 'teman-main', category_id: 'aktivitas', name: 'Teman Main / Nongkrong', slug: 'teman-main',
           short_description: 'Partner mabar game, olahraga ringan, atau hangout akhir pekan bersama.',
           price: 60000, duration_minutes: 120, badge: '',
-          icon: 'gamepad-2', image_url: '',
+          icon: 'gamepad-2', image_url: 'assets/images/service-teman-main.jpg',
           order_count: 72, is_active: true
         },
         {
           id: 'titip-antar', category_id: 'logistik', name: 'Titip & Antar Barang', slug: 'titip-antar',
           short_description: 'Belanja titipan, kirim paket mendadak, atau ambil dokumen penting dalam kota.',
           price: 25000, duration_minutes: 45, badge: 'Hemat',
-          icon: 'package', image_url: '',
+          icon: 'package', image_url: 'assets/images/service-titip-antar.jpg',
           order_count: 109, is_active: true
         },
         {
           id: 'request-lainnya', category_id: 'custom', name: 'Request Lainnya', slug: 'request-lainnya',
           short_description: 'Kebutuhan khusus yang belum ada di daftar? Ceritakan detailnya, siap diatur.',
           price: 50000, duration_minutes: 60, badge: 'Fleksibel',
-          icon: 'sparkles', image_url: '',
+          icon: 'sparkles', image_url: 'assets/images/service-request-lainnya.jpg',
           order_count: 64, is_active: true
         }
       ];
@@ -662,7 +662,7 @@
           body.innerHTML = '<div class="step-enter space-y-4">' +
             '<div class="space-y-3">' +
               '<div><label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label><input id="bk-name" type="text" value="' + esc(state.name) + '" placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-3 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-ink"/></div>' +
-              '<div><label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Aktif *</label><input id="bk-phone" type="tel" value="' + esc(state.whatsapp) + '" placeholder="Contoh: 081234567890" class="w-full px-3.5 py-3 rounded-xl bg-white border border-slate-300 text-sm font-mono outline-none focus:border-ink"/></div>' +
+              '<div><label class="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp Aktif *</label><input id="bk-phone" type="tel" inputmode="numeric" pattern="[0-9]*" maxlength="15" data-numeric-only="true" value="' + esc(state.whatsapp) + '" placeholder="Contoh: 081234567890 (hanya angka)" class="w-full px-3.5 py-3 rounded-xl bg-white border border-slate-300 text-sm font-mono outline-none focus:border-ink"/><p id="bk-phone-hint" class="hidden text-[11px] font-semibold text-amber-700 mt-1">Hanya boleh memasukkan angka (0–9).</p></div>' +
               '<div><label class="block text-xs font-bold text-slate-700 mb-1">Email <span class="font-normal text-slate-400">(opsional)</span></label><input id="bk-email" type="email" value="' + esc(state.email) + '" placeholder="nama@email.com" class="w-full px-3.5 py-3 rounded-xl bg-white border border-slate-300 text-sm outline-none focus:border-ink"/></div>' +
             '</div>' +
             '<div class="bg-white border border-slate-200 rounded-2xl p-4">' +
@@ -1057,7 +1057,7 @@
           var cfg = getSettings();
           var feats = lsGet('bk_feats', { rv: true, mt: false }) || {};
           el.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">' +
-            '<input id="adm-set-wa" type="text" value="' + esc(cfg.wa) + '" placeholder="Nomor WhatsApp" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>' +
+            '<input id="adm-set-wa" type="tel" inputmode="numeric" pattern="[0-9]*" data-numeric-only="true" value="' + esc(cfg.wa) + '" placeholder="Nomor WhatsApp" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>' +
             '<input id="adm-set-dana" type="text" value="' + esc(cfg.dana) + '" placeholder="Nomor DANA" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>' +
             '<input id="adm-set-brand" type="text" value="' + esc(cfg.brand) + '" placeholder="Nama Brand" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>' +
             '<div class="flex justify-between items-center text-xs font-bold pt-2"><span>Tampilkan form ulasan</span><input id="adm-feat-rv" type="checkbox" ' + (feats.rv !== false ? 'checked' : '') + ' class="w-4 h-4 accent-accent"/></div>' +
@@ -1162,9 +1162,18 @@
         } else if (e.target.closest('#next-step-2')) {
           syncInputs();
           var e2 = document.getElementById('step2-err');
-          if (!state.date) { e2.textContent = 'Pilih tanggal tersedia di kalender.'; e2.classList.remove('hidden'); return; }
-          if (!state.time) { e2.textContent = 'Pilih slot jam mulai.'; e2.classList.remove('hidden'); return; }
-          if (!state.address.trim()) { e2.textContent = 'Isi alamat atau lokasi pertemuan.'; e2.classList.remove('hidden'); return; }
+          var missing2 = [];
+          if (!state.date) missing2.push('Tanggal');
+          if (!state.time) missing2.push('Slot Jam');
+          if (!state.address.trim()) missing2.push('Alamat / Lokasi');
+          if (missing2.length) {
+            e2.textContent = 'Data wajib belum lengkap: ' + missing2.join(', ') + '.';
+            e2.classList.remove('hidden');
+            showToast('Lengkapi: ' + missing2.join(', '), 'err');
+            var locInp = document.getElementById('bk-location');
+            if (locInp && !state.address.trim()) locInp.classList.add('border-red-500', 'ring-2', 'ring-red-100');
+            return;
+          }
           state.step = 3; renderBookingStep();
         } else if (e.target.closest('#apply-promo-btn')) {
           syncInputs();
@@ -1180,9 +1189,21 @@
         } else if (e.target.closest('#next-step-3')) {
           syncInputs();
           var e3 = document.getElementById('step3-err');
-          if (state.name.trim().length < 2) { e3.textContent = 'Isi nama minimal 2 huruf.'; e3.classList.remove('hidden'); return; }
+          var nmInp = document.getElementById('bk-name');
+          var phInp = document.getElementById('bk-phone');
+          if (nmInp) nmInp.classList.remove('border-red-500', 'ring-2', 'ring-red-100');
+          if (phInp) phInp.classList.remove('border-red-500', 'ring-2', 'ring-red-100');
+          var missing3 = [];
+          if (state.name.trim().length < 2) { missing3.push('Nama lengkap (min. 2 huruf)'); if (nmInp) nmInp.classList.add('border-red-500', 'ring-2', 'ring-red-100'); }
           var dig = state.whatsapp.replace(/\D/g, '');
-          if (dig.length < 9 || dig.length > 15) { e3.textContent = 'Nomor WhatsApp belum valid.'; e3.classList.remove('hidden'); return; }
+          if (!dig) { missing3.push('Nomor WhatsApp wajib diisi'); if (phInp) phInp.classList.add('border-red-500', 'ring-2', 'ring-red-100'); }
+          else if (dig.length < 9 || dig.length > 15) { missing3.push('Nomor WhatsApp harus 9–15 digit angka'); if (phInp) phInp.classList.add('border-red-500', 'ring-2', 'ring-red-100'); }
+          if (missing3.length) {
+            e3.textContent = 'Periksa kembali: ' + missing3.join(' · ') + '.';
+            e3.classList.remove('hidden');
+            showToast(missing3[0], 'err');
+            return;
+          }
 
           // Create order FIRST with atomic slot lock, THEN open Tagihan Pembayaran (Step 4)
           var slots = getSlotsMap();
@@ -1710,3 +1731,22 @@
         );
       }
     })();
+
+  /* ════ NUMERIC-ONLY INPUT GUARD (Nomor Telepon / Angka) ════ */
+  document.addEventListener('input', function (e) {
+    var el = e.target;
+    if (!el || !el.hasAttribute || !el.hasAttribute('data-numeric-only')) return;
+    var raw = el.value;
+    var cleaned = raw.replace(/\D/g, '');
+    if (raw !== cleaned) {
+      el.value = cleaned;
+      var hint = document.getElementById(el.id + '-hint');
+      if (hint) {
+        hint.classList.remove('hidden');
+        clearTimeout(el._hintTimer);
+        el._hintTimer = setTimeout(function () { hint.classList.add('hidden'); }, 2200);
+      }
+      showToast('Kolom ini hanya boleh berisi angka (0–9).', 'err');
+    }
+    if (el.id === 'bk-phone') state.whatsapp = cleaned;
+  });
