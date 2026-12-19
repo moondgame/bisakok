@@ -96,9 +96,14 @@ html.dark .slide-cta { background: #090B10; }
 
 html.dark header .bg-white\/90,
 html.dark header.bg-white,
-html.dark .bg-white {
+html.dark .bg-white,
+html.dark .bg-white\/90,
+html.dark .bg-white\/95 {
   background-color: #181C26 !important;
   color: #F1F5F9;
+}
+html.dark #faq-list > div:hover {
+  background-color: #212736 !important;
 }
 html.dark .bg-paper {
   background-color: #11151E !important;
