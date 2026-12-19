@@ -356,3 +356,29 @@ document.addEventListener('input', function (e) {
   }
   if (el.id === 'bk-phone' && window._bkState) window._bkState.whatsapp = cleaned;
 });
+
+/* ════ DARK / LIGHT THEME TOGGLE ════ */
+function updateThemeIcon() {
+  var isDark = document.documentElement.classList.contains('dark');
+  document.querySelectorAll('[data-theme-toggle]').forEach(function (btn) {
+    btn.setAttribute('aria-label', isDark ? 'Ganti ke mode terang' : 'Ganti ke mode gelap');
+    btn.setAttribute('title', isDark ? 'Mode Terang' : 'Mode Gelap');
+    btn.innerHTML = '<i data-lucide="' + (isDark ? 'sun' : 'moon') + '" class="w-4 h-4"></i>';
+  });
+  refreshIcons();
+}
+function toggleTheme() {
+  var isDark = document.documentElement.classList.toggle('dark');
+  lsSetStr('bk_theme', isDark ? 'dark' : 'light');
+  updateThemeIcon();
+}
+document.addEventListener('click', function (e) {
+  if (e.target && e.target.closest && e.target.closest('[data-theme-toggle]')) {
+    toggleTheme();
+  }
+});
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', updateThemeIcon);
+} else {
+  updateThemeIcon();
+}
