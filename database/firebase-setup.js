@@ -5,12 +5,13 @@ import { initializeApp } from "firebase/app";
 import { getFirestore, doc, runTransaction, serverTimestamp, Timestamp } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "ISI_API_KEY_KAMU",
-  authDomain: "ISI_PROJECT_ID.firebaseapp.com",
-  projectId: "ISI_PROJECT_ID",
-  storageBucket: "ISI_PROJECT_ID.appspot.com",
-  messagingSenderId: "ISI_SENDER_ID",
-  appId: "ISI_APP_ID"
+ apiKey: "AIzaSyDFfZHStv1GRdOpJrkJlm4V1NZxdzzosKw",
+  authDomain: "bisakok-c56da.firebaseapp.com",
+  databaseURL: "https://bisakok-c56da-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "bisakok-c56da",
+  storageBucket: "bisakok-c56da.firebasestorage.app",
+  messagingSenderId: "125453595476",
+  appId: "1:125453595476:web:e1a284e3f9e8b2abb7cec1",
 };
 
 export const app = initializeApp(firebaseConfig);
