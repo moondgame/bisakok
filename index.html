@@ -51,18 +51,19 @@
     </button>
   </div>
 
-  <!-- MAINTENANCE OVERLAY -->
-  <div id="maintenance-screen" class="hidden fixed inset-0 z-[150] bg-white flex flex-col items-center justify-center p-6 text-center">
-    <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5 border border-amber-200">
-      <i data-lucide="wrench" class="w-7 h-7"></i>
+  <!-- MAINTENANCE OVERLAY (rendered dynamically only when enabled by admin) -->
+  <template id="maintenance-tpl">
+    <div id="maintenance-screen" class="fixed inset-0 z-[150] bg-white flex flex-col items-center justify-center p-6 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5 border border-amber-200">
+        <i data-lucide="wrench" class="w-7 h-7"></i>
+      </div>
+      <h2 class="font-display text-3xl font-extrabold text-ink mb-2">Sedang Pemeliharaan</h2>
+      <p class="text-slate-600 text-sm max-w-md mb-6 leading-relaxed">Website BisaKok sedang diperbarui. Kamu tetap bisa memesan langsung lewat WhatsApp.</p>
+      <a id="mt-wa-link" href="https://wa.me/6285924762408" target="_blank" rel="noopener noreferrer" class="tap-target btn-tactile inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold px-6 py-3 rounded-xl text-sm">
+        <i data-lucide="message-circle" class="w-4 h-4"></i> Hubungi WhatsApp
+      </a>
     </div>
-    <h1 class="font-display text-3xl font-extrabold text-ink mb-2">Sedang Pemeliharaan</h1>
-    <p class="text-slate-600 text-sm max-w-md mb-6 leading-relaxed">Website BisaKok sedang diperbarui. Kamu tetap bisa memesan langsung lewat WhatsApp.</p>
-    <a id="mt-wa-link" href="https://wa.me/6285924762408" target="_blank" rel="noopener noreferrer" class="tap-target btn-tactile inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold px-6 py-3 rounded-xl text-sm">
-      <i data-lucide="message-circle" class="w-4 h-4"></i> Hubungi WhatsApp
-    </a>
-
-  </div>
+  </template>
 
   <!-- SCROLL PROGRESS LINE -->
   <div class="fixed top-0 left-0 right-0 h-[3px] z-50 bg-transparent pointer-events-none">
@@ -203,12 +204,7 @@
       <!-- Featured Bento Photography Cards + Clean Service Grid -->
       <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
-      <div id="services-empty" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center">
-        <i data-lucide="search-x" class="w-9 h-9 text-slate-300 mx-auto mb-3"></i>
-        <p class="font-bold text-ink">Layanan tidak ditemukan</p>
-        <p class="text-sm text-slate-500 mt-1">Coba kata kunci lain atau pilih "Request Lainnya".</p>
-        <button type="button" id="reset-filter-btn" class="mt-4 tap-target px-5 py-2.5 rounded-xl bg-ink text-white font-semibold text-sm">Reset Filter</button>
-      </div>
+      <div id="services-empty" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center"></div>
 
       <!-- Promo Strip -->
       <div class="mt-8 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-soft">
@@ -266,35 +262,20 @@
         </button>
       </div>
 
-      <!-- Review Form -->
-      <div id="review-form-wrap" class="hidden mb-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-soft step-enter">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-display font-bold text-lg text-ink">Bagikan Pengalamanmu</h3>
-          <button type="button" id="close-review-form-btn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
-        </div>
-        <div class="mb-4">
-          <label class="block text-xs font-bold text-slate-600 mb-1.5">Penilaian</label>
-          <div id="rv-star-row" class="flex items-center gap-1"></div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Nama</label>
-            <input id="rv-nama" type="text" placeholder="Contoh: Rina A." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-ink" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-600 mb-1">Layanan</label>
-            <input id="rv-layanan" type="text" placeholder="Contoh: Teman Jalan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-ink" />
-          </div>
-        </div>
-        <div class="mb-3">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Ceritakan pengalamanmu</label>
-          <textarea id="rv-teks" rows="3" placeholder="Singkat, jujur, dan membantu pelanggan lain..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-ink"></textarea>
-        </div>
-        <p id="rv-err" class="hidden text-xs font-semibold text-red-600 mb-3"></p>
-        <button type="button" id="rv-submit-btn" class="tap-target btn-tactile px-6 py-3 rounded-xl bg-ink hover:bg-slate-800 text-white font-bold text-sm">Kirim Ulasan</button>
+      <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <article class="bg-white rounded-3xl p-5 shadow-soft flex flex-col justify-between gap-3">
+          <p class="text-sm text-slate-700 leading-relaxed">"Nggak canggung sama sekali pas diajak kondangan. Rapi, tepat waktu, dan komunikasinya enak banget."</p>
+          <div class="pt-3 border-t border-slate-100"><div class="text-sm font-bold text-ink">Rina A.</div><div class="text-[11px] text-slate-600">Pacar Sewaan</div></div>
+        </article>
+        <article class="bg-white rounded-3xl p-5 shadow-soft flex flex-col justify-between gap-3">
+          <p class="text-sm text-slate-700 leading-relaxed">"Antar-jemput bandara super aman dan on-time. Jadwal terkunci rapi dari awal, tinggal duduk tenang."</p>
+          <div class="pt-3 border-t border-slate-100"><div class="text-sm font-bold text-ink">Dimas P.</div><div class="text-[11px] text-slate-600">Jemput &amp; Antar</div></div>
+        </article>
+        <article class="bg-white rounded-3xl p-5 shadow-soft flex flex-col justify-between gap-3">
+          <p class="text-sm text-slate-700 leading-relaxed">"Sangat membantu buat titip belanja mendadak di Mataram. Foto struk jelas, harga transparan tanpa drama."</p>
+          <div class="pt-3 border-t border-slate-100"><div class="text-sm font-bold text-ink">Salsa N.</div><div class="text-[11px] text-slate-600">Titip &amp; Antar Barang</div></div>
+        </article>
       </div>
-
-      <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     </section>
 
     </div></section>
@@ -306,7 +287,24 @@
           <span class="text-xs font-bold uppercase tracking-[0.12em] text-accent">FAQ</span>
           <h2 class="word-reveal font-display text-3xl sm:text-4xl font-extrabold text-ink tracking-tight mt-1">Pertanyaan Umum</h2>
         </div>
-        <div id="faq-list" class="space-y-3"></div>
+        <div id="faq-list" class="space-y-3">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <h3 class="font-bold text-sm text-ink">Bagaimana cara memesan layanan BisaKok?</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Pilih layanan yang kamu butuhkan, tentukan tanggal &amp; jam, isi data pemesan, lalu selesaikan pembayaran sesuai instruksi invoice dan konfirmasi via WhatsApp.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <h3 class="font-bold text-sm text-ink">Metode pembayaran apa saja yang tersedia?</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Tersedia QRIS, DANA, Bayar di Tempat (COD), atau Bayar Nanti tergantung layanan yang dipilih. Detail nomor pembayaran muncul setelah invoice pesanan dibuat.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <h3 class="font-bold text-sm text-ink">Apakah jadwal yang sudah penuh masih bisa dipesan?</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Tanggal atau jam yang sudah terisi otomatis terkunci di kalender pemesanan. Kamu bisa memilih jam lain yang tersedia atau hubungi admin via WhatsApp.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4">
+            <h3 class="font-bold text-sm text-ink">Bagaimana cara mengecek status pesanan?</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">Klik menu Cek Pesanan lalu masukkan ID Invoice (contoh: INV-20261219-1234) atau nomor WhatsApp yang kamu gunakan saat memesan.</p>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -315,7 +313,7 @@
       <div class="max-w-6xl mx-auto bg-white/5 text-white rounded-[32px] p-7 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
         <div class="max-w-lg">
           <h2 class="word-reveal font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Siap jadwalkan sekarang?</h2>
-          <p class="text-slate-300 text-sm sm:text-base mt-2 leading-relaxed">Proses kurang dari 1 menit. Pembayaran DANA resmi: <span id="footer-dana-inline" class="font-mono font-bold text-white">0838-4337-0101</span>.</p>
+          <p class="text-slate-300 text-sm sm:text-base mt-2 leading-relaxed">Proses kurang dari 1 menit. Detail pembayaran QRIS, DANA, atau Bayar di Tempat muncul setelah pesanan dibuat.</p>
         </div>
         <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
           <button type="button" data-action="open-booking" class="tap-target btn-tactile inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-dark text-white font-bold text-sm px-7 py-3.5 rounded-2xl">
@@ -368,7 +366,7 @@
       <i data-lucide="layout-grid" class="w-5 h-5"></i><span>Layanan</span>
     </a>
     <button type="button" data-action="open-tracking" class="tap-target flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-ink text-[11px] font-medium">
-      <i data-lucide="receipt" class="w-5 h-5"></i><span>Cek Order</span>
+      <i data-lucide="receipt" class="w-5 h-5"></i><span>Cek Pesanan</span>
     </button>
     <a id="bottom-wa-link" href="https://wa.me/6285924762408" target="_blank" rel="noopener noreferrer" class="tap-target flex flex-col items-center justify-center gap-0.5 text-emerald-700 text-[11px] font-bold">
       <i data-lucide="message-circle" class="w-5 h-5"></i><span>Bantuan</span>
@@ -400,6 +398,46 @@
       </div>
       <div id="booking-body" data-lenis-prevent class="modal-scroll p-5 overflow-y-auto flex-1 min-h-0 bg-paper"></div>
       <div id="booking-footer" class="px-5 py-3.5 border-t border-slate-200 bg-white shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- ════ REVIEW MODAL (Khusus Pemilik ID Invoice) ════ -->
+  <div id="review-modal" data-lenis-prevent class="hidden fixed inset-0 z-[105] bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="modal-pop bg-white w-full sm:max-w-md sm:rounded-3xl rounded-t-3xl max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-lg text-ink">Tulis Ulasan</h3>
+          <p class="text-[11px] text-slate-600">Khusus pelanggan dengan ID Invoice pesanan</p>
+        </div>
+        <button type="button" id="close-review-form-btn" aria-label="Tutup form ulasan" class="tap-target w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div data-lenis-prevent class="modal-scroll p-5 overflow-y-auto space-y-3">
+        <div>
+          <label for="rv-invoice" class="block text-xs font-bold text-slate-700 mb-1">ID Invoice Pesanan *</label>
+          <input id="rv-invoice" type="text" placeholder="Contoh: INV-20261219-1234" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm uppercase outline-none focus:border-ink" />
+          <p class="text-[11px] text-slate-500 mt-1">Masukkan ID Invoice dari pesan konfirmasi WhatsApp atau menu Cek Pesanan.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Penilaian *</label>
+          <div id="rv-star-row" class="flex items-center gap-1"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="rv-nama" class="block text-xs font-bold text-slate-700 mb-1">Nama *</label>
+            <input id="rv-nama" type="text" placeholder="Contoh: Rina A." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-ink" />
+          </div>
+          <div>
+            <label for="rv-layanan" class="block text-xs font-bold text-slate-700 mb-1">Layanan *</label>
+            <input id="rv-layanan" type="text" placeholder="Contoh: Teman Jalan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-ink" />
+          </div>
+        </div>
+        <div>
+          <label for="rv-teks" class="block text-xs font-bold text-slate-700 mb-1">Ceritakan pengalamanmu *</label>
+          <textarea id="rv-teks" rows="3" placeholder="Singkat, jujur, dan membantu pelanggan lain..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm outline-none focus:border-ink"></textarea>
+        </div>
+        <p id="rv-err" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+        <button type="button" id="rv-submit-btn" class="tap-target btn-tactile w-full py-3 rounded-xl bg-ink hover:bg-slate-800 text-white font-bold text-sm">Kirim Ulasan</button>
+      </div>
     </div>
   </div>
 

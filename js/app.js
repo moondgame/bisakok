@@ -83,7 +83,7 @@
 
         var brandEl = document.getElementById('header-brand');
         if (brandEl) brandEl.innerHTML = cfg.brand.toLowerCase() === 'bisakok' ? 'Bisa<span class="text-accent">Kok</span>' : esc(cfg.brand);
-        document.getElementById('footer-dana-inline').textContent = cfg.dana;
+        var fdi = document.getElementById('footer-dana-inline'); if (fdi) fdi.textContent = cfg.dana;
         var waUrl = 'https://wa.me/' + cfg.wa + '?text=' + encodeURIComponent('Halo Admin ' + cfg.brand + '! Saya mau tanya jadwal & layanan.');
         document.getElementById('cta-wa-btn').href = waUrl;
         document.getElementById('bottom-wa-link').href = waUrl;
@@ -112,7 +112,19 @@
           pBar.innerHTML = '<div><div class="font-bold text-sm">' + esc(promo.text) + '</div>' + (promo.sub ? '<div class="text-xs text-white/85">' + esc(promo.sub) + '</div>' : '') + '</div>';
         } else { pBar.classList.add('hidden'); }
 
-        document.getElementById('maintenance-screen').classList.toggle('hidden', !(feats.mt && !state.adminLoggedIn));
+        var showMt = !!(feats.mt && !state.adminLoggedIn);
+        var mtEl = document.getElementById('maintenance-screen');
+        if (showMt && !mtEl) {
+          var mtTpl = document.getElementById('maintenance-tpl');
+          if (mtTpl && mtTpl.content) {
+            document.body.appendChild(mtTpl.content.cloneNode(true));
+            var mtWa = document.getElementById('mt-wa-link');
+            if (mtWa) mtWa.href = 'https://wa.me/' + String(cfg.wa || '6285924762408').replace(/\D/g, '');
+            refreshIcons();
+          }
+        } else if (!showMt && mtEl && mtEl.parentNode) {
+          mtEl.parentNode.removeChild(mtEl);
+        }
         document.getElementById('toggle-review-form-btn').classList.toggle('hidden', feats.rv === false);
       }
 
@@ -155,7 +167,12 @@
         var empty = document.getElementById('services-empty');
         if (!list.length) {
           grid.innerHTML = '';
+          empty.innerHTML = '<i data-lucide="search-x" class="w-9 h-9 text-slate-300 mx-auto mb-3"></i>' +
+            '<p class="font-bold text-ink">Layanan tidak ditemukan</p>' +
+            '<p class="text-sm text-slate-500 mt-1">Coba kata kunci lain atau pilih "Request Lainnya".</p>' +
+            '<button type="button" id="reset-filter-btn" class="mt-4 tap-target px-5 py-2.5 rounded-xl bg-ink text-white font-semibold text-sm">Reset Filter</button>';
           empty.classList.remove('hidden');
+          refreshIcons();
           return;
         }
         empty.classList.add('hidden');
@@ -932,23 +949,46 @@
 
       document.getElementById('quick-search').addEventListener('input', function (e) { state.search = e.target.value; renderServices(); });
       document.getElementById('sort-select').addEventListener('change', function (e) { state.sort = e.target.value; renderServices(); });
-      document.getElementById('reset-filter-btn').addEventListener('click', function () { state.search = ''; state.category = 'all'; document.getElementById('quick-search').value = ''; renderCategories(); renderServices(); });
+      document.addEventListener('click', function (ev) { if (ev.target.closest('#reset-filter-btn')) { state.search = ''; state.category = 'all'; document.getElementById('quick-search').value = ''; renderCategories(); renderServices(); } });
       document.getElementById('ann-close-btn').addEventListener('click', function () { document.getElementById('ann-bar').classList.add('hidden'); });
       document.getElementById('share-link-btn').addEventListener('click', function () { copyText(window.location.href, 'Link berhasil disalin'); });
       document.getElementById('close-booking-btn').addEventListener('click', closeBooking);
       document.getElementById('close-tracking-btn').addEventListener('click', closeTracking);
       document.getElementById('tracking-form').addEventListener('submit', function (e) { e.preventDefault(); doTrack(document.getElementById('track-input').value); });
 
-      document.getElementById('toggle-review-form-btn').addEventListener('click', function () { document.getElementById('review-form-wrap').classList.toggle('hidden'); renderStarPicker(); });
-      document.getElementById('close-review-form-btn').addEventListener('click', function () { document.getElementById('review-form-wrap').classList.add('hidden'); });
+      function closeReviewModal() {
+        var rm = document.getElementById('review-modal');
+        if (rm) rm.classList.add('hidden');
+        unlockPageScroll();
+      }
+      document.getElementById('toggle-review-form-btn').addEventListener('click', function () {
+        var rm = document.getElementById('review-modal');
+        if (rm) { rm.classList.remove('hidden'); lockPageScroll(); renderStarPicker(); refreshIcons(); }
+      });
+      document.getElementById('close-review-form-btn').addEventListener('click', closeReviewModal);
+      document.getElementById('review-modal').addEventListener('click', function (ev) { if (ev.target.id === 'review-modal') closeReviewModal(); });
       document.getElementById('rv-submit-btn').addEventListener('click', function () {
+        var inv = (document.getElementById('rv-invoice').value || '').trim().toUpperCase();
         var nm = document.getElementById('rv-nama').value.trim(), ly = document.getElementById('rv-layanan').value.trim(), tx = document.getElementById('rv-teks').value.trim();
         var err = document.getElementById('rv-err');
-        if (!state.rvStar || !nm || !ly || !tx) { err.textContent = 'Pilih bintang dan lengkapi semua kolom.'; err.classList.remove('hidden'); return; }
+        if (!/^INV-\d{8}-\d{4}$/.test(inv)) {
+          err.textContent = 'Masukkan ID Invoice yang valid (format: INV-YYYYMMDD-1234).'; err.classList.remove('hidden'); return;
+        }
+        if (!state.rvStar || !nm || !ly || !tx) {
+          err.textContent = 'Pilih bintang dan lengkapi semua kolom.'; err.classList.remove('hidden'); return;
+        }
         err.classList.add('hidden');
-        var list = lsGet('bk_reviews', []); list.push({ nama: nm, layanan: ly, bintang: state.rvStar, teks: tx }); lsSet('bk_reviews', list);
-        document.getElementById('rv-nama').value = ''; document.getElementById('rv-layanan').value = ''; document.getElementById('rv-teks').value = '';
-        state.rvStar = 0; document.getElementById('review-form-wrap').classList.add('hidden'); renderReviews(); showToast('Ulasan terkirim!', 'ok');
+        var list = lsGet('bk_reviews', []);
+        list.push({ invoice_id: inv, nama: nm, layanan: ly, bintang: state.rvStar, teks: tx });
+        lsSet('bk_reviews', list);
+        document.getElementById('rv-invoice').value = '';
+        document.getElementById('rv-nama').value = '';
+        document.getElementById('rv-layanan').value = '';
+        document.getElementById('rv-teks').value = '';
+        state.rvStar = 0;
+        closeReviewModal();
+        renderReviews();
+        showToast('Terima kasih! Ulasan terverifikasi berhasil dikirim.', 'ok');
       });
 
 
@@ -959,7 +999,7 @@
       }
       window.addEventListener('hashchange', checkAdminHash);
       document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { closeServiceDetail(); closeBooking(); closeTracking(); }
+        if (e.key === 'Escape') { closeReviewModal(); closeServiceDetail(); closeBooking(); closeTracking(); }
         if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.hasAttribute && e.target.hasAttribute('data-detail-svc')) {
           e.preventDefault();
           openServiceDetail(e.target.getAttribute('data-detail-svc'));

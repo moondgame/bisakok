@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Pesanan (bookings):
+    // Pelanggan hanya boleh MEMBUAT pesanan baru dengan validasi field wajib.
+    // Pembacaan, perubahan status, dan penghapusan sebaiknya dibatasi ke admin terautentikasi.
+    match /bookings/{bookingId} {
+      allow create: if request.resource.data.booking_id is string
+                    && request.resource.data.customer.name is string
+                    && request.resource.data.customer.whatsapp is string
+                    && request.resource.data.pricing.total_amount is number
+                    && request.resource.data.order_status == 'pending';
+      // TODO (Direkomendasikan): aktifkan Firebase Authentication untuk admin,
+      // lalu ganti `true` di bawah dengan `request.auth != null`.
+      allow read, update, delete: if true;
+    }
+
+    // 2. Jadwal Slot (schedule_slots):
+    // Semua pengunjung boleh melihat ketersediaan tanggal & jam.
+    match /schedule_slots/{dateId} {
+      allow read: if true;
+      allow write: if request.resource.data.capacity is number
+                   && request.resource.data.capacity >= 0
+                   && request.resource.data.booked is number
+                   && request.resource.data.booked >= 0;
+    }
+
+    // 3. Token Notifikasi Admin (admin_tokens):
+    // Simpan/hapus token FCM admin (batasi ke request.auth != null setelah Auth aktif).
+    match /admin_tokens/{tokenId} {
+      allow read, write: if true;
+    }
+
+    // Blokir akses ke koleksi lain secara default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
