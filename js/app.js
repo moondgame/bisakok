@@ -1772,6 +1772,43 @@
       }
       document.getElementById('admin-login-btn').addEventListener('click', doLogin);
       document.getElementById('admin-pass-inp').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+      var forgotBtn = document.getElementById('admin-forgot-btn');
+      var forgotPanel = document.getElementById('admin-forgot-panel');
+      var forgotBackBtn = document.getElementById('admin-forgot-back-btn');
+      var copyResetBtn = document.getElementById('admin-copy-reset-btn');
+      if (forgotBtn && forgotPanel) {
+        forgotBtn.addEventListener('click', function () {
+          var isHidden = forgotPanel.classList.contains('hidden');
+          forgotPanel.classList.toggle('hidden', !isHidden);
+          var waForgot = document.getElementById('admin-forgot-wa-link');
+          if (waForgot) {
+            var num = waDigits(getSettings().wa || DEFAULT_WA);
+            waForgot.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent('Halo Admin BisaKok, saya meminta bantuan reset sandi panel admin.');
+          }
+          if (isHidden) logAdminEvent('FORGOT_PW_OPEN', 'Membuka panduan pemulihan sandi');
+          if (window.lucide && window.lucide.createIcons) window.lucide.createIcons();
+        });
+      }
+      if (forgotBackBtn && forgotPanel) {
+        forgotBackBtn.addEventListener('click', function () {
+          forgotPanel.classList.add('hidden');
+        });
+      }
+      if (copyResetBtn) {
+        copyResetBtn.addEventListener('click', function () {
+          var cmdEl = document.getElementById('admin-reset-cmd');
+          var text = cmdEl ? cmdEl.textContent : '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showToast('Perintah reset disalin', 'ok');
+            }).catch(function () {
+              showToast('Gagal menyalin, salin manual dari kotak', 'err');
+            });
+          } else {
+            showToast('Salin perintah manual dari kotak', 'info');
+          }
+        });
+      }
       document.getElementById('admin-logout-btn').addEventListener('click', function () { doLogout(''); });
       ['click', 'keydown'].forEach(function (ev) {
         document.getElementById('admin-modal').addEventListener(ev, function () {
