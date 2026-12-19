@@ -14,7 +14,7 @@
   };
 
   // Tempel Web Push VAPID Key dari Firebase Console -> Project Settings -> Cloud Messaging
-  var DEFAULT_VAPID_KEY = "ISI_VAPID_KEY_KAMU";
+  var DEFAULT_VAPID_KEY = "BDww_keIjZx1yE-JZ9-KAclJ48y8LZ_u68nnA7LnpRXwTBKwZJzbfIYIT7gx2HLDO755ZB0uwzoTfCXNNUpwsg8";
 
   var app = null;
   var db = null;
