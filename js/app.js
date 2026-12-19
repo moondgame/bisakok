@@ -1,5 +1,13 @@
 (function () {
       'use strict';
+      // Anti-clickjacking frame protection
+      try {
+        if (window.top !== window.self) {
+          window.top.location = window.self.location;
+        }
+      } catch (e) {
+        document.documentElement.style.display = 'none';
+      }
 
       /* ════ SAFE STORAGE & HELPERS ════ */
       function lsGet(k, fb) { try { var r = localStorage.getItem(k); return r === null ? fb : JSON.parse(r); } catch (e) { return fb; } }
@@ -122,6 +130,43 @@
       ];
 
       var TIME_SLOTS = ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'];
+
+      var lenis = null;
+      var DEFAULT_SERVICE_PRICES = {};
+      SERVICES.forEach(function (s) { DEFAULT_SERVICE_PRICES[s.id] = s.price; });
+      function getServicePrices() {
+        return lsGet('bk_service_prices', {}) || {};
+      }
+      function saveServicePrices(map) {
+        lsSet('bk_service_prices', map || {});
+      }
+      function applyServicePrices() {
+        var custom = getServicePrices();
+        SERVICES.forEach(function (s) {
+          var val = Number(custom[s.id]);
+          s.price = (val && val > 0) ? Math.round(val) : DEFAULT_SERVICE_PRICES[s.id];
+        });
+      }
+      applyServicePrices();
+      function lockPageScroll() {
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+        if (lenis && typeof lenis.stop === 'function') lenis.stop();
+      }
+      function unlockPageScroll() {
+        var b = document.getElementById('booking-modal');
+        var t = document.getElementById('tracking-modal');
+        var a = document.getElementById('admin-modal');
+        var anyOpen = (b && !b.classList.contains('hidden')) ||
+                      (t && !t.classList.contains('hidden')) ||
+                      (a && !a.classList.contains('hidden'));
+        if (!anyOpen) {
+          document.body.style.overflow = '';
+          document.documentElement.style.overflow = '';
+          document.documentElement.classList.remove('lenis-stopped');
+          if (lenis && typeof lenis.start === 'function') lenis.start();
+        }
+      }
 
       var DEFAULT_PROMOS = [
         { code: 'HEMAT10', discount_type: 'PERCENT', discount_value: 10, max_discount: 50000, min_order_amount: 40000, usage_limit: 200, used_count: 14, valid_until: new Date(Date.now() + 7 * 86400000).toISOString(), is_active: true },
@@ -549,12 +594,12 @@
         if (typeof step === 'number') state.step = step;
         if (state.step === 5 && !state.lastBooking) state.step = 1;
         document.getElementById('booking-modal').classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+        lockPageScroll();
         renderBookingStep();
       }
       function closeBooking() {
         document.getElementById('booking-modal').classList.add('hidden');
-        document.body.style.overflow = '';
+        unlockPageScroll();
       }
       function renderStepper() {
         var labels = ['Layanan', 'Jadwal', 'Data', 'Tagihan'];
@@ -835,7 +880,7 @@
       /* ════ TRACKING ════ */
       function openTracking(prefill) {
         document.getElementById('tracking-modal').classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+        lockPageScroll();
         if (prefill) {
           document.getElementById('track-input').value = prefill;
           doTrack(prefill);
@@ -844,7 +889,7 @@
       }
       function closeTracking() {
         document.getElementById('tracking-modal').classList.add('hidden');
-        document.body.style.overflow = '';
+        unlockPageScroll();
       }
       function doTrack(raw) {
         var q = String(raw || '').trim().toLowerCase();
@@ -891,6 +936,7 @@
       /* ════ ADMIN PANEL ════ */
       var ADMIN_TABS = [
         { id: 'bookings', label: 'Pesanan', icon: 'clipboard-list' },
+        { id: 'prices', label: 'Harga Jasa', icon: 'tag' },
         { id: 'payrules', label: 'Bayar per Jasa', icon: 'wallet' },
         { id: 'promos', label: 'Voucher', icon: 'ticket' },
         { id: 'slots', label: 'Slot Harian', icon: 'calendar-range' },
@@ -900,7 +946,7 @@
       ];
       function openAdmin() {
         document.getElementById('admin-modal').classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+        lockPageScroll();
         if (state.adminLoggedIn) showAdminDash();
         else {
           document.getElementById('admin-login-view').classList.remove('hidden');
@@ -911,7 +957,7 @@
       }
       function closeAdmin() {
         document.getElementById('admin-modal').classList.add('hidden');
-        document.body.style.overflow = '';
+        unlockPageScroll();
         if (window.location.hash === '#admin' && window.history && window.history.replaceState) {
           window.history.replaceState(null, '', window.location.pathname + window.location.search);
         }
@@ -955,6 +1001,31 @@
                 '</div>' +
               '</div>';
             }).join('') + '</div>';
+        } else if (state.adminTab === 'prices') {
+          el.innerHTML = '<div class="space-y-3">' +
+            '<p class="text-xs text-slate-600">Atur harga dasar untuk setiap layanan. Perubahan langsung tampil di katalog, formulir pemesanan, dan rincian tagihan.</p>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+            SERVICES.map(function (s) {
+              var defP = DEFAULT_SERVICE_PRICES[s.id];
+              var thumb = s.image_url ? '<img src="' + esc(s.image_url) + '" alt="' + esc(s.name) + '" class="w-12 h-12 rounded-xl object-cover shrink-0 bg-slate-100"/>' : '';
+              return '<div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3">' +
+                thumb +
+                '<div class="min-w-0 flex-1">' +
+                  '<div class="text-sm font-bold text-ink truncate">' + esc(s.name) + '</div>' +
+                  '<div class="text-[11px] text-slate-400 mb-1.5">Default: ' + rupiah(defP) + '</div>' +
+                  '<div class="relative">' +
+                    '<span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">Rp</span>' +
+                    '<input type="text" inputmode="numeric" pattern="[0-9]*" data-numeric-only="true" data-price-svc="' + esc(s.id) + '" value="' + s.price + '" class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold text-ink outline-none focus:border-accent"/>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+            '</div>' +
+            '<div class="flex flex-wrap gap-2 pt-2">' +
+              '<button type="button" id="adm-save-prices-btn" class="tap-target btn-tactile px-5 py-3 rounded-full bg-ink text-white text-xs font-bold">Simpan Harga Jasa</button>' +
+              '<button type="button" id="adm-reset-prices-btn" class="tap-target btn-tactile px-5 py-3 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Reset Default</button>' +
+            '</div>' +
+          '</div>';
         } else if (state.adminTab === 'payrules') {
           var prRules = getServicePayRules();
           el.innerHTML = '<div class="space-y-3">' +
@@ -1069,11 +1140,26 @@
           '</div>' +
           '<div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-3 mt-4">' +
             '<div class="font-bold text-sm text-ink">Keamanan &amp; Ganti Password Admin</div>' +
-            '<p class="text-[11px] text-slate-500">Password disimpan sebagai hash SHA-256 (bukan teks biasa). Sesi otomatis keluar setelah 15 menit tanpa aktivitas.</p>' +
+            '<p class="text-[11px] text-slate-500">Password dienkripsi <strong>PBKDF2-SHA256 (120.000 iterasi + salt acak)</strong>. Sesi dikunci ke perangkat, otomatis keluar setelah 15 menit idle atau maksimal 2 jam.</p>' +
             '<input id="adm-cur-pass" type="password" placeholder="Password saat ini" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>' +
-            '<input id="adm-new-pass" type="password" placeholder="Password baru (min. 8 karakter, huruf &amp; angka)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>' +
+            '<input id="adm-new-pass" type="password" placeholder="Password baru (min. 10 karakter: A-Z, a-z, 0-9, simbol)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>' +
             '<input id="adm-cnf-pass" type="password" placeholder="Konfirmasi password baru" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>' +
             '<button type="button" id="adm-change-pass-btn" class="px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-dark text-white text-xs font-bold">Perbarui Password</button>' +
+          '</div>' +
+          '<div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-2.5 mt-4">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="font-bold text-sm text-ink">Log Audit Keamanan (Terbaru)</div>' +
+              '<button type="button" id="adm-clear-audit-btn" class="text-[11px] font-bold text-red-600 hover:underline">Bersihkan Log</button>' +
+            '</div>' +
+            '<div class="max-h-48 overflow-y-auto modal-scroll divide-y divide-slate-100 text-[11px]">' +
+              (getAuditLogs().length ? getAuditLogs().slice(0, 20).map(function (lg) {
+                var bad = lg.action.indexOf('FAIL') !== -1 || lg.action === 'LOCKOUT';
+                return '<div class="py-1.5 flex items-center justify-between gap-2">' +
+                  '<div><span class="font-mono font-bold ' + (bad ? 'text-red-600' : 'text-emerald-700') + '">' + esc(lg.action) + '</span> <span class="text-slate-600">' + esc(lg.detail) + '</span></div>' +
+                  '<span class="text-slate-400 font-mono shrink-0">' + esc(String(lg.at || '').slice(5, 16).replace('T', ' ')) + '</span>' +
+                '</div>';
+              }).join('') : '<p class="text-slate-400 py-2">Belum ada aktivitas keamanan tercatat.</p>') +
+            '</div>' +
           '</div>';
         }
       }
@@ -1133,7 +1219,10 @@
         if ((el = e.target.closest('[data-rv-star]'))) { state.rvStar = Number(el.getAttribute('data-rv-star')); renderStarPicker(); return; }
         if ((el = e.target.closest('[data-admin-tab]'))) { state.adminTab = el.getAttribute('data-admin-tab'); showAdminDash(); return; }
         if ((el = e.target.closest('[data-adm-del]'))) {
+          if (!requireAdminSession()) return;
           var did = el.getAttribute('data-adm-del');
+          if (!window.confirm('Hapus pesanan ' + did + '? Tindakan ini tidak bisa dibatalkan.')) return;
+          logAdminEvent('ORDER_DEL', 'Hapus ' + did);
           saveBookings(getBookings().filter(function (b) { return b.booking_id !== did; }));
           renderAdminBody(); showToast('Pesanan dihapus'); return;
         }
@@ -1293,6 +1382,47 @@
               window.confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 }, colors: ['#E8571A', '#0F172A', '#10B981'] });
             }
           }, 550);
+        } else if (e.target.closest('#adm-clear-audit-btn')) {
+          if (!requireAdminSession()) return;
+          lsSet('bk_admin_audit', []);
+          renderAdminBody(); showToast('Log audit dibersihkan', 'ok');
+        } else if (e.target.closest('#adm-save-prices-btn')) {
+          if (!requireAdminSession()) return;
+          var nextPrices = {};
+          var invalid = [];
+          SERVICES.forEach(function (s) {
+            var inp = document.querySelector('[data-price-svc="' + s.id + '"]');
+            var raw = inp ? String(inp.value).replace(/\D/g, '') : '';
+            var num = Number(raw);
+            if (!num || num < 1000) {
+              invalid.push(s.name);
+              if (inp) inp.classList.add('border-red-500', 'ring-2', 'ring-red-100');
+            } else {
+              nextPrices[s.id] = num;
+              if (inp) inp.classList.remove('border-red-500', 'ring-2', 'ring-red-100');
+            }
+          });
+          if (invalid.length) {
+            showToast('Masukkan harga valid (minimal Rp1.000) untuk: ' + invalid.join(', '), 'err');
+            return;
+          }
+          saveServicePrices(nextPrices);
+          logAdminEvent('PRICE_EDIT', 'Memperbarui harga layanan');
+          applyServicePrices();
+          renderServices();
+          updateStickyBar();
+          renderAdminBody();
+          showToast('Harga jasa berhasil diperbarui!', 'ok');
+        } else if (e.target.closest('#adm-reset-prices-btn')) {
+          if (!requireAdminSession()) return;
+          if (!window.confirm('Kembalikan semua harga jasa ke harga default?')) return;
+          logAdminEvent('PRICE_RESET', 'Reset semua harga ke default');
+          saveServicePrices({});
+          applyServicePrices();
+          renderServices();
+          updateStickyBar();
+          renderAdminBody();
+          showToast('Semua harga jasa dikembalikan ke default.', 'ok');
         } else if (e.target.closest('#adm-save-rules-btn')) {
           var nextRules = {};
           SERVICES.forEach(function (s) {
@@ -1342,24 +1472,32 @@
           lsSet('bk_feats', { rv: document.getElementById('adm-feat-rv').checked, mt: document.getElementById('adm-feat-mt').checked });
           applySiteConfig(); showToast('Pengaturan disimpan', 'ok');
         } else if (e.target.closest('#adm-change-pass-btn')) {
+          if (!requireAdminSession()) return;
           var cur = document.getElementById('adm-cur-pass').value;
           var np = document.getElementById('adm-new-pass').value;
           var cf = document.getElementById('adm-cnf-pass').value;
           if (!cur || !np || !cf) { showToast('Lengkapi semua kolom password', 'err'); return; }
-          if (np.length < 8 || !/[A-Za-z]/.test(np) || !/[0-9]/.test(np)) { showToast('Password baru min. 8 karakter (huruf & angka)', 'err'); return; }
+          if (np.length < 10 || !/[A-Z]/.test(np) || !/[a-z]/.test(np) || !/[0-9]/.test(np) || !/[^A-Za-z0-9]/.test(np)) {
+            showToast('Password baru min. 10 karakter (huruf besar, kecil, angka & simbol)', 'err'); return;
+          }
           if (np !== cf) { showToast('Konfirmasi password tidak cocok', 'err'); return; }
-          sha256Hex(cur).then(function (curHash) {
-            if (curHash !== getAdminPassHash()) { showToast('Password saat ini salah', 'err'); return; }
-            sha256Hex(np).then(function (newHash) {
-              lsSetStr('bk_admin_pass_hash', newHash);
-              try { localStorage.removeItem('bk_admin_pass'); } catch (e) {}
+          verifyAdminPassword(cur).then(function (ok) {
+            if (!ok) {
+              logAdminEvent('PASS_CHANGE_FAIL', 'Password lama tidak cocok');
+              showToast('Password saat ini salah', 'err'); return;
+            }
+            savePbkdf2Password(np).then(function () {
+              logAdminEvent('PASS_CHANGE_OK', 'Password diperbarui (PBKDF2 120k iterasi)');
               document.getElementById('adm-cur-pass').value = '';
               document.getElementById('adm-new-pass').value = '';
               document.getElementById('adm-cnf-pass').value = '';
-              showToast('Password admin berhasil diperbarui!', 'ok');
+              renderAdminBody();
+              showToast('Password admin diperbarui dengan enkripsi PBKDF2!', 'ok');
             });
           });
         } else if (e.target.closest('#adm-export-btn')) {
+          if (!requireAdminSession()) return;
+          logAdminEvent('DATA_EXPORT', 'Ekspor JSON');
           var dump = { categories: CATEGORIES, services: SERVICES, schedule_slots: getSlotsMap(), promos: getPromos(), bookings: getBookings() };
           var blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
           var u = URL.createObjectURL(blob); var a = document.createElement('a'); a.href = u; a.download = 'bisakok-data.json'; a.click(); URL.revokeObjectURL(u);
@@ -1414,25 +1552,128 @@
         var inp = document.getElementById('admin-pass-inp'); inp.type = inp.type === 'password' ? 'text' : 'password';
       });
       var DEFAULT_ADMIN_HASH = '14a0aa922226a45275d06a5df9174515a50f9137cd6741e88e5b6dbf33a82367';
+      var PBKDF2_ITERS = 120000;
       var MAX_ATTEMPTS = 5;
-      var LOCKOUT_MS = 60 * 1000;
+      var BASE_LOCKOUT_MS = 60 * 1000;
       var SESSION_TIMEOUT_MS = 15 * 60 * 1000;
+      var SESSION_MAX_MS = 2 * 60 * 60 * 1000;
       var lockTimer = null;
       var idleTimer = null;
 
+      function bufToHex(buf) {
+        return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      }
+      function hexToBuf(hex) {
+        var bytes = new Uint8Array(hex.length / 2);
+        for (var i = 0; i < bytes.length; i++) bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+        return bytes;
+      }
+      function randomHex(byteLen) {
+        var arr = new Uint8Array(byteLen || 16);
+        if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+        else { for (var i = 0; i < arr.length; i++) arr[i] = Math.floor(Math.random() * 256); }
+        return bufToHex(arr);
+      }
+      function timingSafeEqual(a, b) {
+        if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false;
+        var diff = 0;
+        for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+        return diff === 0;
+      }
       function sha256Hex(str) {
         if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-          return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function (buf) {
-            return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-          });
+          return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(bufToHex);
         }
         return Promise.resolve('');
       }
-      function getAdminPassHash() {
-        return lsGetStr('bk_admin_pass_hash', DEFAULT_ADMIN_HASH);
+      function pbkdf2Hex(password, saltHex, iterations) {
+        if (!(window.crypto && window.crypto.subtle && window.TextEncoder)) return sha256Hex(password + ':' + saltHex);
+        var enc = new TextEncoder();
+        return window.crypto.subtle.importKey('raw', enc.encode(password), { name: 'PBKDF2' }, false, ['deriveBits'])
+          .then(function (key) {
+            return window.crypto.subtle.deriveBits({ name: 'PBKDF2', salt: hexToBuf(saltHex), iterations: iterations || PBKDF2_ITERS, hash: 'SHA-256' }, key, 256);
+          })
+          .then(bufToHex);
+      }
+      function getAuthRecord() {
+        return lsGet('bk_admin_auth', null);
+      }
+      function savePbkdf2Password(password) {
+        var salt = randomHex(16);
+        return pbkdf2Hex(password, salt, PBKDF2_ITERS).then(function (hash) {
+          lsSet('bk_admin_auth', { algo: 'PBKDF2-SHA256', iterations: PBKDF2_ITERS, salt: salt, hash: hash, updatedAt: new Date().toISOString() });
+          try { localStorage.removeItem('bk_admin_pass_hash'); localStorage.removeItem('bk_admin_pass'); } catch (e) {}
+          return true;
+        });
+      }
+      function verifyAdminPassword(password) {
+        var rec = getAuthRecord();
+        if (rec && rec.algo === 'PBKDF2-SHA256' && rec.salt && rec.hash) {
+          return pbkdf2Hex(password, rec.salt, rec.iterations || PBKDF2_ITERS).then(function (derived) {
+            return timingSafeEqual(derived, rec.hash);
+          });
+        }
+        var legacyHash = lsGetStr('bk_admin_pass_hash', DEFAULT_ADMIN_HASH);
+        return sha256Hex(password).then(function (digest) {
+          var ok = timingSafeEqual(digest, legacyHash);
+          if (ok) { return savePbkdf2Password(password).then(function () { return true; }); }
+          return false;
+        });
+      }
+      function getAuditLogs() {
+        return lsGet('bk_admin_audit', []) || [];
+      }
+      function logAdminEvent(action, detail) {
+        var logs = getAuditLogs();
+        logs.unshift({ at: new Date().toISOString(), action: String(action || ''), detail: String(detail || '').slice(0, 120) });
+        lsSet('bk_admin_audit', logs.slice(0, 50));
+      }
+      function clientFingerprint() {
+        return sha256Hex(String(navigator.userAgent || '') + '|' + String(navigator.language || '') + '|' + String(screen.width || 0));
+      }
+      function createAdminSession() {
+        return clientFingerprint().then(function (fp) {
+          var now = Date.now();
+          var sess = { token: randomHex(24), createdAt: now, lastActive: now, fp: fp };
+          try { sessionStorage.setItem('bk_admin_session', JSON.stringify(sess)); } catch (e) {}
+          state.adminLoggedIn = true;
+          resetIdleTimer();
+        });
+      }
+      function isSessionValidSync() {
+        if (!state.adminLoggedIn) return false;
+        try {
+          var raw = sessionStorage.getItem('bk_admin_session');
+          if (!raw) return false;
+          var s = JSON.parse(raw);
+          var now = Date.now();
+          if (!s || !s.token || s.token.length < 32) return false;
+          if (now - s.lastActive > SESSION_TIMEOUT_MS) return false;
+          if (now - s.createdAt > SESSION_MAX_MS) return false;
+          return true;
+        } catch (e) { return false; }
+      }
+      function requireAdminSession() {
+        if (!isSessionValidSync()) {
+          doLogout('Sesi admin tidak valid atau sudah berakhir. Silakan login ulang.');
+          return false;
+        }
+        touchSession();
+        return true;
+      }
+      function touchSession() {
+        try {
+          var raw = sessionStorage.getItem('bk_admin_session');
+          if (!raw) return;
+          var s = JSON.parse(raw);
+          if (s && s.token) {
+            s.lastActive = Date.now();
+            sessionStorage.setItem('bk_admin_session', JSON.stringify(s));
+          }
+        } catch (e) {}
       }
       function getLockState() {
-        return lsGet('bk_admin_lock', { attempts: 0, lockedUntil: 0 }) || { attempts: 0, lockedUntil: 0 };
+        return lsGet('bk_admin_lock', { attempts: 0, lockedUntil: 0, lockCount: 0 }) || { attempts: 0, lockedUntil: 0, lockCount: 0 };
       }
       function updateLockUI() {
         var ls = getLockState();
@@ -1442,7 +1683,7 @@
         if (ls.lockedUntil && ls.lockedUntil > now) {
           var secs = Math.ceil((ls.lockedUntil - now) / 1000);
           btn.disabled = true;
-          msg.textContent = 'Terlalu banyak percobaan gagal. Coba lagi dalam ' + secs + ' detik.';
+          msg.textContent = 'Akses terkunci sementara karena percobaan gagal berulang. Coba lagi dalam ' + secs + ' detik.';
           msg.classList.remove('hidden');
           clearTimeout(lockTimer);
           lockTimer = setTimeout(updateLockUI, 1000);
@@ -1451,7 +1692,7 @@
           btn.disabled = false;
           msg.classList.add('hidden');
           if (ls.lockedUntil && ls.lockedUntil <= now) {
-            lsSet('bk_admin_lock', { attempts: 0, lockedUntil: 0 });
+            lsSet('bk_admin_lock', { attempts: 0, lockedUntil: 0, lockCount: ls.lockCount || 0 });
           }
           return false;
         }
@@ -1459,11 +1700,13 @@
       function resetIdleTimer() {
         clearTimeout(idleTimer);
         if (!state.adminLoggedIn) return;
+        touchSession();
         idleTimer = setTimeout(function () {
           doLogout('Sesi berakhir otomatis karena 15 menit tidak ada aktivitas.');
         }, SESSION_TIMEOUT_MS);
       }
       function doLogout(reason) {
+        if (state.adminLoggedIn) logAdminEvent('LOGOUT', reason ? 'Otomatis' : 'Manual');
         state.adminLoggedIn = false;
         clearTimeout(idleTimer);
         try { sessionStorage.removeItem('bk_admin_session'); } catch (e) {}
@@ -1484,22 +1727,26 @@
           return;
         }
         btn.disabled = true;
-        sha256Hex(val).then(function (digest) {
+        verifyAdminPassword(val).then(function (ok) {
           btn.disabled = false;
-          if (digest && digest === getAdminPassHash()) {
-            lsSet('bk_admin_lock', { attempts: 0, lockedUntil: 0 });
-            state.adminLoggedIn = true;
-            try { sessionStorage.setItem('bk_admin_session', String(Date.now())); } catch (e) {}
+          if (ok) {
+            lsSet('bk_admin_lock', { attempts: 0, lockedUntil: 0, lockCount: 0 });
+            logAdminEvent('LOGIN_OK', 'Autentikasi PBKDF2 berhasil');
             err.classList.add('hidden');
             document.getElementById('admin-pass-inp').value = '';
-            applySiteConfig();
-            showAdminDash();
-            resetIdleTimer();
+            createAdminSession().then(function () {
+              applySiteConfig();
+              showAdminDash();
+            });
           } else {
             var ls = getLockState();
             ls.attempts = (ls.attempts || 0) + 1;
+            logAdminEvent('LOGIN_FAIL', 'Percobaan gagal ke-' + ls.attempts);
             if (ls.attempts >= MAX_ATTEMPTS) {
-              ls.lockedUntil = Date.now() + LOCKOUT_MS;
+              ls.lockCount = (ls.lockCount || 0) + 1;
+              var mult = ls.lockCount === 1 ? 1 : (ls.lockCount === 2 ? 5 : 15);
+              ls.lockedUntil = Date.now() + (BASE_LOCKOUT_MS * mult);
+              logAdminEvent('LOCKOUT', 'Terkunci ' + (mult) + ' menit');
               err.classList.add('hidden');
             } else {
               err.textContent = 'Password salah (' + ls.attempts + '/' + MAX_ATTEMPTS + ' percobaan).';
@@ -1531,10 +1778,22 @@
       function refreshIcons() { if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons(); }
 
       try {
-        var sessAt = Number(sessionStorage.getItem('bk_admin_session') || 0);
-        if (sessAt && Date.now() - sessAt < SESSION_TIMEOUT_MS) {
-          state.adminLoggedIn = true;
-          resetIdleTimer();
+        var rawSess = sessionStorage.getItem('bk_admin_session');
+        if (rawSess) {
+          var sObj = JSON.parse(rawSess);
+          var nowTs = Date.now();
+          if (sObj && sObj.token && sObj.token.length >= 32 && (nowTs - sObj.lastActive < SESSION_TIMEOUT_MS) && (nowTs - sObj.createdAt < SESSION_MAX_MS)) {
+            clientFingerprint().then(function (fp) {
+              if (timingSafeEqual(fp, sObj.fp)) {
+                state.adminLoggedIn = true;
+                resetIdleTimer();
+              } else {
+                sessionStorage.removeItem('bk_admin_session');
+              }
+            });
+          } else {
+            sessionStorage.removeItem('bk_admin_session');
+          }
         }
       } catch (e) {}
       applySiteConfig();
@@ -1602,7 +1861,6 @@
       });
 
       /* ════ LENIS SMOOTH SCROLL + GSAP SCROLLTRIGGER ════ */
-      var lenis = null;
       if (window.Lenis) {
         lenis = new window.Lenis({
           lerp: 0.085,
@@ -1637,16 +1895,7 @@
         });
       }
 
-      // Pause Lenis when modals open/close
-      var origOpenBooking = openBooking, origCloseBooking = closeBooking;
-      var origOpenTracking = openTracking, origCloseTracking = closeTracking;
-      var origOpenAdmin = openAdmin, origCloseAdmin = closeAdmin;
-      openBooking = function (s) { if (lenis) lenis.stop(); origOpenBooking(s); };
-      closeBooking = function () { if (lenis) lenis.start(); origCloseBooking(); };
-      openTracking = function (p) { if (lenis) lenis.stop(); origOpenTracking(p); };
-      closeTracking = function () { if (lenis) lenis.start(); origCloseTracking(); };
-      openAdmin = function () { if (lenis) lenis.stop(); origOpenAdmin(); };
-      closeAdmin = function () { if (lenis) lenis.start(); origCloseAdmin(); };
+      // Lenis pause/resume is handled inside lockPageScroll() / unlockPageScroll() above.
 
       /* ════ GSAP WORD-BY-WORD REVEAL & SLIDE TRANSITIONS ════ */
       if (window.gsap && window.ScrollTrigger) {

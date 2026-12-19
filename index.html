@@ -3,6 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me;" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/images/logo-bisakok.png" />
   <title>BisaKok — Jasa Personal & Pendamping Profesional</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -51,7 +56,7 @@
   <header class="fixed top-3 sm:top-4 left-0 right-0 z-40 px-4 sm:px-6 pointer-events-none">
     <div class="pointer-events-auto mx-auto max-w-5xl bg-white/90 backdrop-blur-xl shadow-lift rounded-full px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 ring-1 ring-ink/5">
       <a href="#beranda" class="flex items-center gap-2.5 pl-1 shrink-0">
-        <div class="w-9 h-9 rounded-full bg-ink text-white font-display font-extrabold text-base flex items-center justify-center tracking-tight">B</div>
+        <img src="assets/images/logo-bisakok.png" alt="Logo BisaKok" class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0 bg-white" />
         <div class="leading-none">
           <div id="header-brand" class="font-display font-extrabold text-base sm:text-lg tracking-tight text-ink">Bisa<span class="text-accent">Kok</span></div>
           <div class="flex items-center gap-1.5 mt-0.5">
@@ -311,7 +316,7 @@
   <footer class="bg-[#1C1917] text-stone-400 py-8 px-4 sm:px-6">
     <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
       <div class="flex items-center gap-2">
-        <span class="font-display font-extrabold text-base text-white">Bisa<span class="text-accent">Kok</span></span>
+        <img src="assets/images/logo-bisakok.png" alt="Logo BisaKok" class="w-6 h-6 rounded-md object-cover bg-white" /><span class="font-display font-extrabold text-base text-white">Bisa<span class="text-accent">Kok</span></span>
         <span>·</span>
         <span>Jasa Personal &amp; Pendamping Profesional</span>
       </div>
@@ -354,7 +359,7 @@
   </nav>
 
   <!-- ════ MULTI-STEP BOOKING MODAL ════ -->
-  <div id="booking-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+  <div id="booking-modal" data-lenis-prevent class="hidden fixed inset-0 z-[100] bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white w-full sm:max-w-2xl max-h-[94vh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-lift flex flex-col overflow-hidden step-enter">
       <div class="px-5 pt-4 pb-3 border-b border-slate-200 bg-white shrink-0">
         <div class="flex items-center justify-between mb-3">
@@ -368,13 +373,13 @@
         </div>
         <div id="booking-stepper" class="grid grid-cols-4 gap-1.5"></div>
       </div>
-      <div id="booking-body" class="p-5 overflow-y-auto flex-1 bg-paper"></div>
+      <div id="booking-body" data-lenis-prevent class="modal-scroll p-5 overflow-y-auto flex-1 min-h-0 bg-paper"></div>
       <div id="booking-footer" class="px-5 py-3.5 border-t border-slate-200 bg-white shrink-0"></div>
     </div>
   </div>
 
   <!-- ════ TRACKING MODAL ════ -->
-  <div id="tracking-modal" class="hidden fixed inset-0 z-[100] bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+  <div id="tracking-modal" data-lenis-prevent class="hidden fixed inset-0 z-[100] bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white w-full sm:max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-lift flex flex-col overflow-hidden step-enter">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
         <div>
@@ -383,7 +388,7 @@
         </div>
         <button type="button" id="close-tracking-btn" class="tap-target w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div class="p-5 overflow-y-auto flex-1 bg-paper">
+      <div data-lenis-prevent class="modal-scroll p-5 overflow-y-auto flex-1 min-h-0 bg-paper">
         <form id="tracking-form" class="flex gap-2 mb-3">
           <input id="track-input" type="text" placeholder="INV-20261219-1042 atau 0812..." class="flex-1 px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm font-mono font-medium outline-none focus:border-ink" />
           <button type="submit" class="tap-target btn-tactile px-5 py-3 rounded-xl bg-ink hover:bg-slate-800 text-white font-bold text-sm shrink-0">Lacak</button>
@@ -399,11 +404,11 @@
   </div>
 
   <!-- ════ ADMIN MODAL ════ -->
-  <div id="admin-modal" class="hidden fixed inset-0 z-[110] bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+  <div id="admin-modal" data-lenis-prevent class="hidden fixed inset-0 z-[110] bg-slate-900/65 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white w-full sm:max-w-4xl max-h-[94vh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-lift flex flex-col overflow-hidden step-enter">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0 bg-white">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-ink text-white flex items-center justify-center"><i data-lucide="shield-check" class="w-4 h-4"></i></div>
+          <img src="assets/images/logo-bisakok.png" alt="BisaKok" class="w-8 h-8 rounded-lg object-cover bg-white ring-1 ring-slate-200 shrink-0" />
           <div>
             <h2 class="font-display text-base font-extrabold text-ink">Panel Admin BisaKok</h2>
             <p class="text-[11px] text-slate-500">Pesanan, slot kapasitas atomik, promo &amp; ulasan</p>
@@ -415,10 +420,10 @@
         </div>
       </div>
 
-      <div id="admin-login-view" class="p-6 sm:p-10 flex flex-col items-center justify-center bg-paper flex-1">
+      <div id="admin-login-view" data-lenis-prevent class="modal-scroll p-6 sm:p-10 flex flex-col items-center justify-center bg-paper flex-1 min-h-0 overflow-y-auto">
         <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
           <h3 class="font-display text-xl font-extrabold text-ink">Masuk Admin</h3>
-          <p class="text-xs text-slate-500 mt-1 mb-5">Akses terbatas khusus pengelola BisaKok. Dilindungi hash SHA-256 &amp; pembatasan percobaan.</p>
+          <p class="text-xs text-slate-500 mt-1 mb-5">Akses terbatas khusus pengelola BisaKok. Dilindungi PBKDF2-SHA256, salt acak, kunci bertingkat &amp; audit log.</p>
           <label class="block text-xs font-bold text-slate-600 mb-1.5">Password Admin</label>
           <div class="relative mb-2">
             <input id="admin-pass-inp" type="password" autocomplete="current-password" placeholder="Masukkan password..." class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm outline-none focus:border-ink" />
@@ -430,9 +435,9 @@
         </div>
       </div>
 
-      <div id="admin-dash-view" class="hidden flex-1 flex flex-col overflow-hidden bg-paper">
+      <div id="admin-dash-view" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden bg-paper">
         <div id="admin-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2.5 bg-white border-b border-slate-200 shrink-0"></div>
-        <div id="admin-panel-body" class="p-4 sm:p-6 overflow-y-auto flex-1"></div>
+        <div id="admin-panel-body" data-lenis-prevent class="modal-scroll p-4 sm:p-6 overflow-y-auto flex-1 min-h-0"></div>
       </div>
     </div>
   </div>

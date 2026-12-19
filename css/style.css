@@ -73,3 +73,10 @@
     .lenis.lenis-stopped { overflow: hidden; }
     /* Floating pill scroll progress bar */
     #scroll-progress { transition: width 0.08s linear; }
+
+    /* Modal internal scroll fix (works with Lenis & mobile touch) */
+    .modal-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
