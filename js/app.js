@@ -85,9 +85,9 @@
         if (brandEl) brandEl.innerHTML = cfg.brand.toLowerCase() === 'bisakok' ? 'Bisa<span class="text-accent">Kok</span>' : esc(cfg.brand);
         var fdi = document.getElementById('footer-dana-inline'); if (fdi) fdi.textContent = cfg.dana;
         var waUrl = 'https://wa.me/' + cfg.wa + '?text=' + encodeURIComponent('Halo Admin ' + cfg.brand + '! Saya mau tanya jadwal & layanan.');
-        document.getElementById('cta-wa-btn').href = waUrl;
-        document.getElementById('bottom-wa-link').href = waUrl;
-        document.getElementById('mt-wa-link').href = waUrl;
+        var ctaWa = document.getElementById('cta-wa-btn'); if (ctaWa) ctaWa.href = waUrl;
+        var botWa = document.getElementById('bottom-wa-link'); if (botWa) botWa.href = waUrl;
+        var mtWaCur = document.getElementById('mt-wa-link'); if (mtWaCur) mtWaCur.href = waUrl;
 
         document.getElementById('nav-status-dot').className = 'w-1.5 h-1.5 rounded-full ' + (isAv ? 'bg-emerald-500 pulse-dot' : 'bg-red-500');
         document.getElementById('nav-status-txt').className = 'text-[11px] font-semibold ' + (isAv ? 'text-emerald-700' : 'text-red-600');
