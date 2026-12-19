@@ -1,6 +1,95 @@
 (function () {
   'use strict';
-  var state = { adminLoggedIn: false, adminTab: 'bookings' };
+  var state = { adminLoggedIn: false, adminTab: 'bookings', slotDate: new Date().toISOString().slice(0, 10) };
+  var fbUnsubBookings = null;
+  var fbUnsubSlots = null;
+
+  function playOrderChime() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = new AC();
+      var notes = [587.33, 880];
+      notes.forEach(function (freq, idx) {
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + idx * 0.14 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.14 + 0.35);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.14);
+        osc.stop(ctx.currentTime + idx * 0.14 + 0.38);
+      });
+    } catch (e) {}
+  }
+
+  function notifyNewOrder(b) {
+    var cname = (b && b.customer && b.customer.name) || 'Pelanggan';
+    var items = (b && Array.isArray(b.items)) ? b.items.map(function (i) { return i.name; }).join(', ') : 'Layanan';
+    var date = (b && b.schedule && b.schedule.date) || '-';
+    var time = (b && b.schedule && b.schedule.time_slot) || '-';
+    var total = rupiah((b && b.pricing && b.pricing.total_amount) || 0);
+    var msg = 'Pesanan baru: ' + cname + ' · ' + items + ' (' + date + ' ' + time + ') · ' + total;
+    playOrderChime();
+    showToast(msg, 'ok');
+    var bn = document.getElementById('admin-new-order-banner');
+    var bt = document.getElementById('admin-new-order-txt');
+    if (bn && bt) { bt.textContent = msg; bn.classList.remove('hidden'); }
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try {
+        new Notification('Pesanan Baru — BisaKok', {
+          body: cname + ' · ' + items + ' · ' + date + ' jam ' + time + ' · ' + total,
+          icon: 'assets/images/logo-bisakok.png'
+        });
+      } catch (e) {}
+    }
+  }
+
+  function setLivePill(online) {
+    var dot = document.getElementById('fb-live-dot');
+    var txt = document.getElementById('fb-live-txt');
+    var pill = document.getElementById('fb-live-pill');
+    if (!dot || !txt || !pill) return;
+    if (online) {
+      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold';
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot';
+      txt.textContent = 'Firebase Live';
+    } else {
+      pill.className = 'hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold';
+      dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+      txt.textContent = 'Lokal';
+    }
+  }
+
+  function startAdminRealtime() {
+    if (!window.BK_FB || !window.BK_FB.ready) { setLivePill(false); return; }
+    setLivePill(true);
+    if (!fbUnsubBookings && window.BK_FB.listenBookings) {
+      fbUnsubBookings = window.BK_FB.listenBookings(function (list, added, isInitial) {
+        if (Array.isArray(list)) saveBookings(list);
+        if (!isInitial && added && added.length) {
+          added.forEach(notifyNewOrder);
+        }
+        if (state.adminLoggedIn && state.adminTab === 'bookings') renderAdminBody();
+      }, function () {
+        setLivePill(false);
+      });
+    }
+    if (!fbUnsubSlots && window.BK_FB.listenSlots) {
+      fbUnsubSlots = window.BK_FB.listenSlots(function (map) {
+        lsSet('bk_schedule_slots', map);
+        if (state.adminLoggedIn && state.adminTab === 'slots') renderAdminBody();
+      });
+    }
+  }
+
+  function stopAdminRealtime() {
+    if (fbUnsubBookings) { try { fbUnsubBookings(); } catch (e) {} fbUnsubBookings = null; }
+    if (fbUnsubSlots) { try { fbUnsubSlots(); } catch (e) {} fbUnsubSlots = null; }
+    setLivePill(false);
+  }
   function applySiteConfig() {
     var cfg = getSettings();
     var hb = document.getElementById('header-brand');
@@ -27,6 +116,8 @@
         document.getElementById('admin-login-view').classList.add('hidden');
         document.getElementById('admin-dash-view').classList.remove('hidden');
         document.getElementById('admin-logout-btn').classList.remove('hidden');
+        var nb = document.getElementById('admin-notif-btn'); if (nb) nb.classList.remove('hidden');
+        startAdminRealtime();
         document.getElementById('admin-tabs').innerHTML = ADMIN_TABS.map(function (t) {
           var act = state.adminTab === t.id;
           return '<button type="button" data-admin-tab="' + t.id + '" class="tap-target shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 ' + (act ? 'bg-ink text-white' : 'text-slate-600 hover:bg-slate-100') + '"><i data-lucide="' + t.icon + '" class="w-3.5 h-3.5"></i><span>' + t.label + '</span></button>';
@@ -141,21 +232,48 @@
         } else if (state.adminTab === 'slots') {
           var slots = getSlotsMap();
           var keys = Object.keys(slots).sort();
+          var curDate = state.slotDate || new Date().toISOString().slice(0, 10);
+          var curSlot = slots[curDate] || { date: curDate, capacity: 4, booked: 0, blocked_hours: [], is_available: true };
+          var blk = Array.isArray(curSlot.blocked_hours) ? curSlot.blocked_hours : [];
           el.innerHTML =
-            '<div class="bg-white border border-slate-200 rounded-2xl p-5 mb-4">' +
-              '<div class="font-bold text-sm mb-3">Atur Kuota / Tutup Tanggal</div>' +
-              '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
-                '<input id="adm-slot-date" type="date" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/>' +
-                '<input id="adm-slot-cap" type="number" min="0" value="4" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="Kapasitas"/>' +
-                '<button type="button" id="adm-save-slot-btn" class="px-4 py-2.5 rounded-xl bg-ink text-white text-xs font-bold">Simpan Slot</button>' +
+            '<div class="bg-white border border-slate-200 rounded-2xl p-5 mb-4 space-y-4">' +
+              '<div>' +
+                '<div class="font-bold text-sm text-ink">Tandai Hari &amp; Jam yang Sudah Terisi</div>' +
+                '<p class="text-[11px] text-slate-600 mt-0.5">Klik jam untuk menandai <strong>Terisi / Tutup</strong> (merah) atau <strong>Tersedia</strong> (hijau). Perubahan langsung sinkron ke halaman pemesanan pelanggan via Firebase.</p>' +
               '</div>' +
-              '<p class="text-[11px] text-slate-500 mt-2">Isi kapasitas <strong>0</strong> untuk menutup tanggal tersebut.</p>' +
+              '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+                '<div><label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal</label><input id="adm-slot-date" type="date" value="' + esc(curDate) + '" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"/></div>' +
+                '<div><label class="block text-[11px] font-bold text-slate-600 mb-1">Kapasitas Harian (0 = Tutup)</label><input id="adm-slot-cap" type="number" min="0" value="' + (typeof curSlot.capacity === 'number' ? curSlot.capacity : 4) + '" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" placeholder="Kapasitas"/></div>' +
+                '<div class="flex items-end"><button type="button" id="adm-save-slot-btn" class="w-full px-4 py-2.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-xs font-bold">Simpan Kuota</button></div>' +
+              '</div>' +
+              '<div>' +
+                '<div class="flex items-center justify-between gap-2 mb-2">' +
+                  '<span class="text-xs font-bold text-slate-700">Status Jam · <span class="font-mono">' + esc(curDate) + '</span></span>' +
+                  '<div class="flex gap-1.5">' +
+                    '<button type="button" id="adm-block-all-btn" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-bold">Tutup Seharian</button>' +
+                    '<button type="button" id="adm-open-all-btn" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-[11px] font-bold">Buka Semua</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="grid grid-cols-4 sm:grid-cols-7 gap-2">' +
+                  TIME_SLOTS.map(function (t) {
+                    var isClosed = blk.indexOf(t) !== -1;
+                    return '<button type="button" data-toggle-hour="' + t + '" class="tap-target py-2.5 rounded-xl border font-mono text-xs font-bold transition ' +
+                      (isClosed ? 'bg-red-50 border-red-300 text-red-700' : 'bg-emerald-50 border-emerald-200 text-emerald-800 hover:bg-emerald-100') + '">' +
+                      t + '<span class="block font-sans text-[10px] font-semibold mt-0.5">' + (isClosed ? 'Terisi' : 'Buka') + '</span></button>';
+                  }).join('') +
+                '</div>' +
+              '</div>' +
             '</div>' +
             '<div class="bg-white border border-slate-200 rounded-2xl p-5">' +
-              '<div class="font-bold text-sm mb-2">Daftar Slot Kustom</div>' +
+              '<div class="font-bold text-sm mb-2">Daftar Jadwal Tersimpan</div>' +
               (keys.length ? keys.map(function (k) {
                 var s = slots[k];
-                return '<div class="flex items-center justify-between py-2 border-b border-slate-100 last:border-0 text-xs"><div><strong class="font-mono">' + esc(k) + '</strong> · Terisi ' + s.booked + '/' + s.capacity + '</div><span class="font-bold ' + (s.is_available && s.booked < s.capacity ? 'text-emerald-700' : 'text-red-600') + '">' + (s.is_available && s.booked < s.capacity ? 'Tersedia' : 'Penuh') + '</span></div>';
+                var bh = Array.isArray(s.blocked_hours) ? s.blocked_hours : [];
+                var full = !(s.is_available && s.booked < s.capacity) || bh.length >= TIME_SLOTS.length;
+                return '<div class="flex flex-wrap items-center justify-between gap-2 py-2.5 border-b border-slate-100 last:border-0 text-xs">' +
+                  '<div><button type="button" data-pick-adm-date="' + esc(k) + '" class="font-mono font-bold text-accent-dark hover:underline">' + esc(k) + '</button> · Terisi ' + s.booked + '/' + s.capacity +
+                  (bh.length ? ' · <span class="text-red-600 font-medium">Jam ditutup: ' + esc(bh.join(', ')) + '</span>' : '') + '</div>' +
+                  '<span class="font-bold ' + (full ? 'text-red-600' : 'text-emerald-700') + '">' + (full ? 'Penuh' : 'Tersedia') + '</span></div>';
               }).join('') : '<p class="text-xs text-slate-500">Semua tanggal menggunakan kapasitas default (4 slot/hari).</p>') +
             '</div>';
         } else if (state.adminTab === 'status') {
@@ -236,6 +354,7 @@
           if (!window.confirm('Hapus pesanan ' + did + '? Tindakan ini tidak bisa dibatalkan.')) return;
           logAdminEvent('ORDER_DEL', 'Hapus ' + did);
           saveBookings(getBookings().filter(function (b) { return b.booking_id !== did; }));
+          if (window.BK_FB && window.BK_FB.ready) window.BK_FB.deleteBooking(did);
           renderAdminBody(); showToast('Pesanan dihapus'); return;
         }
         if ((el = e.target.closest('[data-set-st]'))) { lsSetStr('bk_status', el.getAttribute('data-set-st')); applySiteConfig(); renderAdminBody(); showToast('Status diperbarui', 'ok'); return; }
@@ -327,14 +446,63 @@
           renderHomePromos();
           renderAdminBody();
           showToast('Voucher ' + pc + ' ditambahkan!', 'ok');
+        } else if (e.target.closest('[data-toggle-hour]')) {
+          if (!requireAdminSession()) return;
+          var hr = e.target.closest('[data-toggle-hour]').getAttribute('data-toggle-hour');
+          var sdT = (document.getElementById('adm-slot-date') && document.getElementById('adm-slot-date').value) || state.slotDate;
+          if (!sdT) return;
+          state.slotDate = sdT;
+          var smT = getSlotsMap();
+          var curT = smT[sdT] || { date: sdT, capacity: 4, booked: 0, blocked_hours: [], is_available: true };
+          var bhT = Array.isArray(curT.blocked_hours) ? curT.blocked_hours.slice() : [];
+          var pos = bhT.indexOf(hr);
+          if (pos === -1) bhT.push(hr); else bhT.splice(pos, 1);
+          bhT.sort();
+          curT.blocked_hours = bhT;
+          curT.date = sdT;
+          smT[sdT] = curT;
+          lsSet('bk_schedule_slots', smT);
+          if (window.BK_FB && window.BK_FB.ready) window.BK_FB.saveSlot(sdT, curT);
+          renderAdminBody();
+          showToast('Jam ' + hr + (pos === -1 ? ' ditandai terisi' : ' dibuka kembali'), 'ok');
+        } else if (e.target.closest('#adm-block-all-btn')) {
+          if (!requireAdminSession()) return;
+          var sdB = (document.getElementById('adm-slot-date') && document.getElementById('adm-slot-date').value) || state.slotDate;
+          if (!sdB) return;
+          var smB = getSlotsMap();
+          var curB = smB[sdB] || { date: sdB, capacity: 0, booked: 0, blocked_hours: [], is_available: false };
+          curB.blocked_hours = TIME_SLOTS.slice();
+          curB.capacity = 0; curB.is_available = false; curB.date = sdB;
+          smB[sdB] = curB;
+          lsSet('bk_schedule_slots', smB);
+          if (window.BK_FB && window.BK_FB.ready) window.BK_FB.saveSlot(sdB, curB);
+          renderAdminBody(); showToast('Semua jam pada ' + sdB + ' ditutup', 'ok');
+        } else if (e.target.closest('#adm-open-all-btn')) {
+          if (!requireAdminSession()) return;
+          var sdO = (document.getElementById('adm-slot-date') && document.getElementById('adm-slot-date').value) || state.slotDate;
+          if (!sdO) return;
+          var smO = getSlotsMap();
+          var curO = smO[sdO] || { date: sdO, capacity: 4, booked: 0, blocked_hours: [], is_available: true };
+          curO.blocked_hours = [];
+          curO.capacity = Math.max(4, curO.capacity || 4); curO.is_available = true; curO.date = sdO;
+          smO[sdO] = curO;
+          lsSet('bk_schedule_slots', smO);
+          if (window.BK_FB && window.BK_FB.ready) window.BK_FB.saveSlot(sdO, curO);
+          renderAdminBody(); showToast('Semua jam pada ' + sdO + ' dibuka kembali', 'ok');
+        } else if (e.target.closest('[data-pick-adm-date]')) {
+          state.slotDate = e.target.closest('[data-pick-adm-date]').getAttribute('data-pick-adm-date');
+          renderAdminBody();
         } else if (e.target.closest('#adm-save-slot-btn')) {
+          if (!requireAdminSession()) return;
           var sd = document.getElementById('adm-slot-date').value;
           var cap = Number(document.getElementById('adm-slot-cap').value);
           if (!sd || isNaN(cap) || cap < 0) { showToast('Isi tanggal & kapasitas valid', 'err'); return; }
+          state.slotDate = sd;
           var sm = getSlotsMap();
-          var prev = sm[sd] || { date: sd, booked: 0 };
-          sm[sd] = { date: sd, capacity: cap, booked: prev.booked, is_available: cap > prev.booked };
+          var prev = sm[sd] || { date: sd, booked: 0, blocked_hours: [] };
+          sm[sd] = { date: sd, capacity: cap, booked: prev.booked || 0, blocked_hours: Array.isArray(prev.blocked_hours) ? prev.blocked_hours : [], is_available: cap > (prev.booked || 0) };
           lsSet('bk_schedule_slots', sm);
+          if (window.BK_FB && window.BK_FB.ready) window.BK_FB.saveSlot(sd, sm[sd]);
           renderAdminBody(); showToast('Slot harian diperbarui', 'ok');
         } else if (e.target.closest('#adm-save-msg-btn')) {
           lsSet('bk_status_msg', { available: document.getElementById('adm-msg-av').value.trim(), busy: document.getElementById('adm-msg-bz').value.trim() });
@@ -382,13 +550,16 @@
         if (e.target.hasAttribute && e.target.hasAttribute('data-adm-status')) {
           var bid = e.target.getAttribute('data-adm-status');
           var nst = e.target.value;
+          var updatedHist = [];
           saveBookings(getBookings().map(function (b) {
             if (b.booking_id === bid) {
               b.order_status = nst;
               b.status_history = (b.status_history || []).concat([{ status: nst, at: nowStamp() }]);
+              updatedHist = b.status_history;
             }
             return b;
           }));
+          if (window.BK_FB && window.BK_FB.ready) window.BK_FB.updateBookingStatus(bid, nst, updatedHist);
           renderAdminBody(); showToast('Status pesanan diperbarui', 'ok');
         }
 
@@ -559,6 +730,8 @@
         document.getElementById('admin-login-view').classList.remove('hidden');
         document.getElementById('admin-dash-view').classList.add('hidden');
         document.getElementById('admin-logout-btn').classList.add('hidden');
+        var nb = document.getElementById('admin-notif-btn'); if (nb) nb.classList.add('hidden');
+        stopAdminRealtime();
         applySiteConfig();
         if (reason) showToast(reason, 'err');
       }
@@ -672,6 +845,37 @@
       }
     }
   } catch (e) {}
+
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'adm-slot-date' && e.target.value) {
+      state.slotDate = e.target.value;
+      renderAdminBody();
+    }
+  });
+  var notifBtn = document.getElementById('admin-notif-btn');
+  if (notifBtn) {
+    notifBtn.addEventListener('click', function () {
+      if (!window.BK_FB || !window.BK_FB.enableFcmPush) {
+        showToast('Modul notifikasi belum tersedia.', 'err'); return;
+      }
+      window.BK_FB.enableFcmPush(function (payload) {
+        var title = (payload && payload.notification && payload.notification.title) || 'Pesanan Baru — BisaKok';
+        var body = (payload && payload.notification && payload.notification.body) || 'Ada pesanan baru masuk.';
+        playOrderChime();
+        showToast(title + ' · ' + body, 'ok');
+      }).then(function (res) {
+        showToast(res.reason || 'Status notifikasi diperbarui', res.ok ? 'ok' : 'err');
+      });
+    });
+  }
+  var bannerClose = document.getElementById('admin-new-order-close');
+  if (bannerClose) {
+    bannerClose.addEventListener('click', function () {
+      var bn = document.getElementById('admin-new-order-banner');
+      if (bn) bn.classList.add('hidden');
+    });
+  }
 
   applySiteConfig();
   updateLockUI();

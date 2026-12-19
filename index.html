@@ -2,789 +2,436 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BisaKok — Jasa Personal & Pendamping</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FBF6EF; color: #1E293B; }
-    .modal-backdrop { backdrop-filter: blur(6px); }
-    .card-hover { transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
-    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 35px -12px rgba(30, 41, 59, 0.12); }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.94) translateY(12px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-    .animate-pop { animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me;" />
+  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
+  <link rel="apple-touch-icon" href="assets/images/logo-bisakok.png" />
+  <meta name="description" content="Layanan pendamping personal, teman jalan, teman makan, antar-jemput, hingga titip barang di Lombok & sekitarnya. Harga transparan, jadwal rapi, bisa pesan langsung via WhatsApp." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BisaKok" />
+  <meta property="og:url" content="https://moondgame.github.io/bisakok/" />
+  <meta property="og:title" content="BisaKok — Jasa Personal & Pendamping Profesional" />
+  <meta property="og:description" content="Urusan beres, waktu kamu tetap utuh. Pesan teman jalan, teman makan, antar-jemput & titip barang di Lombok dengan harga transparan." />
+  <meta property="og:image" content="https://moondgame.github.io/bisakok/assets/images/og-preview.jpg" />
+  <meta property="og:image:secure_url" content="https://moondgame.github.io/bisakok/assets/images/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="BisaKok — Jasa Personal & Pendamping Profesional" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="BisaKok — Jasa Personal & Pendamping Profesional" />
+  <meta name="twitter:description" content="Urusan beres, waktu kamu tetap utuh. Jasa personal, teman jalan, antar-jemput & titip barang di Lombok." />
+  <meta name="twitter:image" content="https://moondgame.github.io/bisakok/assets/images/og-preview.jpg" />
+  <title>BisaKok — Jasa Personal & Pendamping Profesional</title>
+  <link rel="preload" as="image" href="assets/images/hero-cafe.webp" fetchpriority="high" type="image/webp" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script defer crossorigin="anonymous" src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer crossorigin="anonymous" src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="min-h-screen pb-28">
+<body class="bg-paper text-ink antialiased safe-pb">
 
-  <!-- Navbar Floating -->
-  <header class="sticky top-4 z-40 px-4">
-    <nav class="max-w-6xl mx-auto bg-white/95 backdrop-blur-md shadow-lg shadow-slate-900/5 border border-orange-100/80 rounded-full px-5 py-3 flex items-center justify-between">
-      <a href="#beranda" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-full bg-orange-600 text-white flex items-center justify-center font-extrabold text-sm shadow-md shadow-orange-600/30">
-          ✓
-        </div>
-        <div class="leading-tight">
-          <div class="font-extrabold text-slate-900 text-base tracking-tight">Bisa<span class="text-orange-600">Kok</span></div>
-          <div class="text-[11px] font-semibold text-emerald-600 flex items-center gap-1">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span> Tersedia hari ini
+  <!-- TOAST -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[130] pointer-events-none opacity-0 transition-all duration-300 bg-ink text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-lift flex items-center gap-2 whitespace-nowrap max-w-[92vw] truncate"></div>
+
+  <!-- ANNOUNCEMENT BAR -->
+  <div id="ann-bar" class="hidden bg-ink text-white text-xs font-medium px-4 py-2 text-center relative">
+    <span id="ann-text"></span>
+    <button id="ann-close-btn" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 text-white/70 hover:text-white p-1" aria-label="Tutup pengumuman">
+      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+    </button>
+  </div>
+
+  <!-- MAINTENANCE OVERLAY -->
+  <div id="maintenance-screen" class="hidden fixed inset-0 z-[150] bg-white flex flex-col items-center justify-center p-6 text-center">
+    <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mb-5 border border-amber-200">
+      <i data-lucide="wrench" class="w-7 h-7"></i>
+    </div>
+    <h1 class="font-display text-3xl font-extrabold text-ink mb-2">Sedang Pemeliharaan</h1>
+    <p class="text-slate-600 text-sm max-w-md mb-6 leading-relaxed">Website BisaKok sedang diperbarui. Kamu tetap bisa memesan langsung lewat WhatsApp.</p>
+    <a id="mt-wa-link" href="https://wa.me/6285924762408" target="_blank" rel="noopener noreferrer" class="tap-target btn-tactile inline-flex items-center gap-2 bg-[#16A34A] hover:bg-[#15803D] text-white font-bold px-6 py-3 rounded-xl text-sm">
+      <i data-lucide="message-circle" class="w-4 h-4"></i> Hubungi WhatsApp
+    </a>
+
+  </div>
+
+  <!-- SCROLL PROGRESS LINE -->
+  <div class="fixed top-0 left-0 right-0 h-[3px] z-50 bg-transparent pointer-events-none">
+    <div id="scroll-progress" class="h-full bg-accent w-0 rounded-r-full"></div>
+  </div>
+
+  <!-- FLOATING PILL NAV BAR (Material You) -->
+  <header class="fixed top-3 sm:top-4 left-0 right-0 z-40 px-4 sm:px-6 pointer-events-none">
+    <div class="pointer-events-auto mx-auto max-w-5xl bg-white/90 backdrop-blur-xl shadow-lift rounded-full px-3 sm:px-4 h-14 sm:h-16 flex items-center justify-between gap-2 ring-1 ring-ink/5">
+      <a href="#beranda" class="flex items-center gap-2.5 pl-1 shrink-0">
+        <img src="assets/images/logo-bisakok.webp" alt="Logo BisaKok" width="36" height="36" decoding="async" class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0 bg-white" />
+        <div class="leading-none">
+          <div id="header-brand" class="font-display font-extrabold text-base sm:text-lg tracking-tight text-ink">Bisa<span class="text-accent">Kok</span></div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="nav-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-dot"></span>
+            <span id="nav-status-txt" class="text-[10px] sm:text-[11px] font-semibold text-emerald-700">Tersedia hari ini</span>
           </div>
         </div>
       </a>
 
-      <div class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-600">
-        <a href="#beranda" class="hover:text-orange-600 transition">Beranda</a>
-        <a href="#layanan" class="hover:text-orange-600 transition">Layanan</a>
-        <a href="#voucher" class="hover:text-orange-600 transition">Voucher</a>
-      </div>
+      <nav class="hidden md:flex items-center gap-1 text-sm font-semibold text-slate-600">
+        <a href="#beranda" class="px-3.5 py-2 rounded-full hover:text-ink hover:bg-ink/5 transition">Beranda</a>
+        <a href="#layanan" class="px-3.5 py-2 rounded-full hover:text-ink hover:bg-ink/5 transition">Layanan</a>
+        <button type="button" data-action="open-tracking" class="px-3.5 py-2 rounded-full hover:text-ink hover:bg-ink/5 transition">Cek Pesanan</button>
+        <a href="#faq" class="px-3.5 py-2 rounded-full hover:text-ink hover:bg-ink/5 transition">FAQ</a>
+      </nav>
 
-      <button onclick="openCheckoutModal()" class="bg-orange-600 hover:bg-orange-700 text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-md shadow-orange-600/25 transition flex items-center gap-2">
-        <span>Pesan Sekarang</span>
-        <span id="navCartCount" class="hidden bg-white text-orange-600 text-xs font-extrabold px-2 py-0.5 rounded-full">0</span>
-      </button>
-    </nav>
+      <div class="flex items-center gap-2 pr-0.5">
+        <button type="button" data-action="open-booking" class="m3-ripple tap-target btn-tactile inline-flex items-center gap-2 bg-accent hover:bg-accent-dark text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-full shadow-sm">
+          <span>Pesan Sekarang</span>
+          <span id="header-cart-badge" class="hidden bg-white text-accent text-[11px] font-mono font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">0</span>
+        </button>
+      </div>
+    </div>
   </header>
 
-  <!-- Katalog Layanan -->
-  <main id="beranda" class="max-w-6xl mx-auto px-4 pt-12">
-    <div id="layanan" class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-      <div>
-        <div class="text-xs font-extrabold tracking-widest uppercase text-orange-600 mb-1.5">Katalog Layanan</div>
-        <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Pilih Sesuai Kebutuhanmu</h1>
-        <p class="text-slate-500 mt-1.5 text-sm md:text-base">Klik kartu jasa untuk melihat <strong class="text-slate-700">penjelasan lengkap</strong>, atau langsung tambahkan ke pesanan.</p>
-      </div>
+  <main>
+    <!-- 1. ASYMMETRIC EDITORIAL HERO -->
+    <section id="beranda" class="slide-section slide-hero pt-28 pb-16 sm:pt-36 sm:pb-24 px-6 sm:px-10">
+      <div class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-6 text-left">
+          <div id="hero-status-pill" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-5 bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+            <span id="hero-status-dot" class="w-2 h-2 rounded-full bg-emerald-500 pulse-dot"></span>
+            <span id="hero-status-label">Tersedia — Siap Menerima Pesanan</span>
+          </div>
 
-      <div class="flex items-center gap-2 text-sm">
-        <span class="text-slate-500 font-medium">Urutkan</span>
-        <select id="sortSelect" onchange="renderServices()" class="bg-white border border-slate-200 rounded-xl px-3.5 py-2 font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-orange-500/30">
-          <option value="popular">Terlaris</option>
-          <option value="price-asc">Harga Terendah</option>
-          <option value="price-desc">Harga Tertinggi</option>
-        </select>
-      </div>
-    </div>
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-extrabold tracking-tight text-ink leading-[1.06]">
+            Urusan Beres.<br />
+            Waktu Kamu <span class="text-accent">Tetap Utuh.</span>
+          </h1>
+          <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+            Layanan pendamping personal, teman jalan, antar-jemput, hingga titip barang di Lombok &amp; sekitarnya. Harga transparan sejak awal, jadwal terkunci rapi, dan tetap fleksibel via WhatsApp.
+          </p>
 
-    <!-- Filter Kategori -->
-    <div class="flex flex-wrap items-center gap-2.5 mb-8" id="categoryFilters">
-      <button onclick="setCategory('Semua')" data-cat="Semua" class="cat-btn bg-slate-900 text-white px-4 py-2 rounded-full text-sm font-semibold transition">Semua</button>
-      <button onclick="setCategory('Pendamping')" data-cat="Pendamping" class="cat-btn bg-white text-slate-600 hover:bg-orange-50 border border-slate-200 px-4 py-2 rounded-full text-sm font-semibold transition">Pendamping</button>
-      <button onclick="setCategory('Aktivitas')" data-cat="Aktivitas" class="cat-btn bg-white text-slate-600 hover:bg-orange-50 border border-slate-200 px-4 py-2 rounded-full text-sm font-semibold transition">Aktivitas</button>
-      <button onclick="setCategory('Antar & Titip')" data-cat="Antar & Titip" class="cat-btn bg-white text-slate-600 hover:bg-orange-50 border border-slate-200 px-4 py-2 rounded-full text-sm font-semibold transition">Antar & Titip</button>
-      <button onclick="setCategory('Custom')" data-cat="Custom" class="cat-btn bg-white text-slate-600 hover:bg-orange-50 border border-slate-200 px-4 py-2 rounded-full text-sm font-semibold transition">Custom</button>
-    </div>
+          <!-- Primary CTA -->
+          <div class="mt-7 flex flex-col sm:flex-row gap-3">
+            <button type="button" data-action="open-booking" class="tap-target btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-accent hover:bg-accent-dark text-white font-bold text-sm sm:text-base px-7 py-3.5 rounded-2xl shadow-sm">
+              <span>Pesan Sekarang</span>
+              <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+            </button>
+            <button type="button" data-action="open-tracking" class="tap-target btn-tactile w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-slate-100 hover:bg-slate-200 text-ink font-semibold text-sm px-6 py-3.5 rounded-2xl">
+              <i data-lucide="search" class="w-4 h-4 text-slate-500"></i>
+              <span>Cek Status Pesanan</span>
+            </button>
+          </div>
 
-    <!-- Grid Kartu Jasa -->
-    <div id="serviceGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+          <!-- Quick Search -->
+          <div class="mt-7 relative max-w-md">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="quick-search" type="search" placeholder="Cari layanan... (teman jalan, jemput, makan)" class="w-full pl-11 pr-4 py-3 rounded-2xl bg-paper border border-slate-200 focus:border-ink focus:ring-2 focus:ring-ink/10 outline-none text-sm font-medium text-ink transition" />
+          </div>
 
-    <!-- Banner Voucher -->
-    <section id="voucher" class="mt-12 bg-white rounded-3xl p-5 md:p-6 border border-orange-100 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-      <div class="flex items-start gap-4">
-        <div class="w-11 h-11 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold text-lg shrink-0">🎟️</div>
-        <div>
-          <h3 class="font-bold text-slate-900 text-base">Punya Kode Voucher?</h3>
-          <div class="flex flex-wrap gap-x-4 gap-y-1.5 mt-1.5 text-xs font-semibold">
-            <span class="text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg">HEMAT10 (10%)</span>
-            <span class="text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg">BISAKOK15 (Rp15.000)</span>
-            <span class="text-orange-600 bg-orange-50 px-2.5 py-1 rounded-lg">DISKON20 (20%)</span>
+          <!-- Trust Numbers -->
+          <div class="mt-7 pt-6 border-t border-slate-200/80 grid grid-cols-3 gap-4 max-w-md">
+            <div>
+              <div class="font-display text-2xl font-extrabold text-ink flex items-center gap-1">
+                <span id="trust-rating">4.9</span>
+                <i data-lucide="star" class="w-4 h-4 fill-amber-400 text-amber-400"></i>
+              </div>
+              <div class="text-[11px] font-medium text-slate-500 mt-0.5">Rating terverifikasi</div>
+            </div>
+            <div>
+              <div class="font-display text-2xl font-extrabold text-ink">120+</div>
+              <div class="text-[11px] font-medium text-slate-500 mt-0.5">Pesanan selesai</div>
+            </div>
+            <div>
+              <div class="font-display text-2xl font-extrabold text-ink">&lt; 5m</div>
+              <div class="text-[11px] font-medium text-slate-500 mt-0.5">Respon admin WA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Editorial Visual Frame -->
+        <div class="lg:col-span-6 relative">
+          <div class="editorial-frame relative rounded-3xl overflow-hidden border border-slate-200/80 shadow-soft bg-slate-100 aspect-[4/3]">
+            <img src="assets/images/hero-cafe.webp" alt="Suasana santai layanan teman jalan BisaKok" width="800" height="600" fetchpriority="high" decoding="async" class="w-full h-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent"></div>
+            <!-- Minimal floating status card -->
+            <div class="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-xs bg-white rounded-2xl p-3.5 shadow-lift flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-ink truncate">Slot berikutnya tersedia</div>
+                <div class="text-[11px] text-slate-500">Hari ini · mulai 14:00 WITA</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <button onclick="openCheckoutModal()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold px-6 py-3 rounded-2xl transition shrink-0">
-        Pakai Saat Pesan
-      </button>
+
+      <!-- Promo Banner from Admin -->
+      <div id="promo-bar" class="hidden max-w-6xl mx-auto mt-6 rounded-2xl px-5 py-3.5 text-white flex items-center justify-between gap-3"></div>
+    </section>
+
+    <!-- 2. KATALOG LAYANAN (BENTO / CARD GRID) -->
+    <section id="layanan" class="slide-section slide-layanan py-16 sm:py-24 px-4 sm:px-6"><div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.12em] text-accent">Katalog Layanan</span>
+          <h2 class="word-reveal font-display text-3xl sm:text-4xl font-extrabold text-ink tracking-tight mt-1">Pilih Sesuai Kebutuhanmu</h2>
+          <p class="text-sm text-slate-600 mt-1.5">Tambahkan satu atau beberapa layanan. Total estimasi langsung terhitung otomatis.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <label for="sort-select" class="text-xs font-semibold text-slate-500">Urutkan</label>
+          <select id="sort-select" class="tap-target bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold text-ink outline-none focus:border-ink">
+            <option value="popular">Terlaris</option>
+            <option value="price_asc">Harga Terendah</option>
+            <option value="price_desc">Harga Tertinggi</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Horizontal Category Pills -->
+      <div id="hero-cat-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-6"></div>
+
+      <!-- Featured Bento Photography Cards + Clean Service Grid -->
+      <div id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+      <div id="services-empty" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center">
+        <i data-lucide="search-x" class="w-9 h-9 text-slate-300 mx-auto mb-3"></i>
+        <p class="font-bold text-ink">Layanan tidak ditemukan</p>
+        <p class="text-sm text-slate-500 mt-1">Coba kata kunci lain atau pilih "Request Lainnya".</p>
+        <button type="button" id="reset-filter-btn" class="mt-4 tap-target px-5 py-2.5 rounded-xl bg-ink text-white font-semibold text-sm">Reset Filter</button>
+      </div>
+
+      <!-- Promo Strip -->
+      <div class="mt-8 bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-soft">
+        <div class="flex items-center gap-3.5 flex-1">
+          <div class="w-11 h-11 rounded-2xl bg-accent-soft text-accent flex items-center justify-center shrink-0">
+            <i data-lucide="ticket" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-ink">Punya Kode Voucher?</div>
+            <div id="home-promo-badges" class="text-xs text-slate-600 mt-0.5 flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+        <button type="button" data-action="open-booking" class="tap-target btn-tactile shrink-0 px-5 py-2.5 rounded-xl bg-ink hover:bg-slate-800 text-white text-xs font-bold">Pakai Saat Pesan</button>
+      </div>
+    </section>
+
+    </div></section>
+
+    <!-- 3. TIGA LANGKAH KERJA -->
+    <section id="cara-kerja" class="slide-section slide-cara py-16 sm:py-24 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto">
+        <div class="max-w-xl mb-10">
+          <span class="text-xs font-bold uppercase tracking-[0.12em] text-accent">Cara Kerja</span>
+          <h2 class="word-reveal font-display text-3xl sm:text-4xl font-extrabold text-ink tracking-tight mt-1">Tiga Langkah Tanpa Ribet</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="relative pt-6 border-t-2 border-ink">
+            <span class="font-mono text-xs font-bold text-accent">01</span>
+            <h3 class="font-display text-xl font-bold text-ink mt-2">Pilih Layanan &amp; Slot</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">Tambahkan layanan serta paket tambahan, lalu pilih tanggal dan jam yang masih tersedia di kalender.</p>
+          </div>
+          <div class="relative pt-6 border-t-2 border-slate-200">
+            <span class="font-mono text-xs font-bold text-accent">02</span>
+            <h3 class="font-display text-xl font-bold text-ink mt-2">Rincian Transparan</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">Masukkan kode promo bila ada dan pilih bayar lunas, DP 30%, atau bayar di tempat.</p>
+          </div>
+          <div class="relative pt-6 border-t-2 border-slate-200">
+            <span class="font-mono text-xs font-bold text-emerald-600">03</span>
+            <h3 class="font-display text-xl font-bold text-ink mt-2">Lacak &amp; Selesai</h3>
+            <p class="text-sm text-slate-600 mt-2 leading-relaxed">Terima ID Invoice unik, konfirmasi lewat WhatsApp satu klik, lalu pantau status hingga selesai.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ULASAN PELANGGAN -->
+    <section id="ulasan" class="slide-section slide-ulasan py-16 sm:py-24 px-4 sm:px-6"><div class="max-w-6xl mx-auto">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-[0.12em] text-accent">Bukti Sosial</span>
+          <h2 class="word-reveal font-display text-3xl sm:text-4xl font-extrabold text-ink tracking-tight mt-1">Kata Mereka yang Sudah Coba</h2>
+        </div>
+        <button type="button" id="toggle-review-form-btn" class="tap-target btn-tactile inline-flex items-center gap-2 bg-white border border-slate-200 hover:border-ink text-ink font-semibold text-sm px-4 py-2.5 rounded-xl">
+          <i data-lucide="pen-line" class="w-4 h-4"></i> Tulis Ulasan
+        </button>
+      </div>
+
+      <!-- Review Form -->
+      <div id="review-form-wrap" class="hidden mb-6 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-soft step-enter">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-display font-bold text-lg text-ink">Bagikan Pengalamanmu</h3>
+          <button type="button" id="close-review-form-btn" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div class="mb-4">
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Penilaian</label>
+          <div id="rv-star-row" class="flex items-center gap-1"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama</label>
+            <input id="rv-nama" type="text" placeholder="Contoh: Rina A." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-ink" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Layanan</label>
+            <input id="rv-layanan" type="text" placeholder="Contoh: Teman Jalan" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-ink" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Ceritakan pengalamanmu</label>
+          <textarea id="rv-teks" rows="3" placeholder="Singkat, jujur, dan membantu pelanggan lain..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-ink"></textarea>
+        </div>
+        <p id="rv-err" class="hidden text-xs font-semibold text-red-600 mb-3"></p>
+        <button type="button" id="rv-submit-btn" class="tap-target btn-tactile px-6 py-3 rounded-xl bg-ink hover:bg-slate-800 text-white font-bold text-sm">Kirim Ulasan</button>
+      </div>
+
+      <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </section>
+
+    </div></section>
+
+    <!-- 5. FAQ ACCORDION -->
+    <section id="faq" class="slide-section slide-faq py-16 sm:py-24 px-4 sm:px-6">
+      <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="text-xs font-bold uppercase tracking-[0.12em] text-accent">FAQ</span>
+          <h2 class="word-reveal font-display text-3xl sm:text-4xl font-extrabold text-ink tracking-tight mt-1">Pertanyaan Umum</h2>
+        </div>
+        <div id="faq-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- 6. FINAL CTA BAND -->
+    <section class="slide-section slide-cta py-16 sm:py-24 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto bg-white/5 text-white rounded-[32px] p-7 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div class="max-w-lg">
+          <h2 class="word-reveal font-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Siap jadwalkan sekarang?</h2>
+          <p class="text-slate-300 text-sm sm:text-base mt-2 leading-relaxed">Proses kurang dari 1 menit. Pembayaran DANA resmi: <span id="footer-dana-inline" class="font-mono font-bold text-white">0838-4337-0101</span>.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto shrink-0">
+          <button type="button" data-action="open-booking" class="tap-target btn-tactile inline-flex items-center justify-center gap-2 bg-accent hover:bg-accent-dark text-white font-bold text-sm px-7 py-3.5 rounded-2xl">
+            <span>Pesan Sekarang</span><i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </button>
+          <a id="cta-wa-btn" href="https://wa.me/6285924762408" target="_blank" rel="noopener noreferrer" class="tap-target btn-tactile inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white font-semibold text-sm px-6 py-3.5 rounded-2xl border border-white/15">
+            <i data-lucide="message-circle" class="w-4 h-4"></i><span>Chat WhatsApp</span>
+          </a>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- Floating Bar Keranjang -->
-  <div id="floatingCart" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-xl bg-slate-900 text-white rounded-2xl px-5 py-3.5 shadow-2xl flex items-center justify-between gap-4">
-    <div>
-      <div class="text-xs text-slate-400 font-medium"><span id="floatCount">0</span> layanan dipilih</div>
-      <div class="font-extrabold text-lg text-white" id="floatTotal">Rp0</div>
+  <!-- FOOTER -->
+  <footer class="bg-[#1C1917] text-stone-400 py-8 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-300">
+      <div class="flex items-center gap-2">
+        <img src="assets/images/logo-bisakok.webp" alt="Logo BisaKok" width="24" height="24" decoding="async" class="w-6 h-6 rounded-md object-cover bg-white" /><span class="font-display font-extrabold text-base text-white">Bisa<span class="text-orange-400">Kok</span></span>
+        <span>·</span>
+        <span>Jasa Personal &amp; Pendamping Profesional</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4 font-medium">
+        <button type="button" data-action="open-tracking" class="hover:text-white transition">Cek Pesanan</button>
+        <button type="button" id="share-link-btn" class="hover:text-white transition">Salin Link</button>
+
+      </div>
+      <div>&copy; 2026 BisaKok</div>
     </div>
-    <button onclick="openCheckoutModal()" class="bg-orange-600 hover:bg-orange-500 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition">
-      Lanjut Pilih Jadwal →
+  </footer>
+
+  <!-- MOBILE STICKY BOTTOM ACTION BAR (only when items chosen) -->
+  <div id="mobile-cart-bar" class="hidden md:hidden fixed bottom-[64px] left-0 right-0 z-30 bg-ink text-white px-4 py-3 shadow-bar">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-medium text-slate-300"><span id="mbar-count">0</span> layanan dipilih</div>
+        <div class="text-base font-mono font-bold text-white" id="mbar-total">Rp0</div>
+      </div>
+      <button type="button" data-action="open-booking" class="tap-target btn-tactile inline-flex items-center gap-2 bg-accent hover:bg-accent-dark text-white font-bold text-sm px-5 py-2.5 rounded-xl">
+        <span>Lanjut Pesan</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- MOBILE STICKY BOTTOM NAVIGATION -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 h-16 px-2 grid grid-cols-4 items-center">
+    <a href="#beranda" class="tap-target flex flex-col items-center justify-center gap-0.5 text-ink text-[11px] font-bold">
+      <i data-lucide="home" class="w-5 h-5"></i><span>Beranda</span>
+    </a>
+    <a href="#layanan" class="tap-target flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-ink text-[11px] font-medium">
+      <i data-lucide="layout-grid" class="w-5 h-5"></i><span>Layanan</span>
+    </a>
+    <button type="button" data-action="open-tracking" class="tap-target flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-ink text-[11px] font-medium">
+      <i data-lucide="receipt" class="w-5 h-5"></i><span>Cek Order</span>
     </button>
+    <a id="bottom-wa-link" href="https://wa.me/6285924762408" target="_blank" rel="noopener noreferrer" class="tap-target flex flex-col items-center justify-center gap-0.5 text-emerald-700 text-[11px] font-bold">
+      <i data-lucide="message-circle" class="w-5 h-5"></i><span>Bantuan</span>
+    </a>
+  </nav>
+
+  <!-- ════ SERVICE DETAIL MODAL (Klik Kartu Layanan) ════ -->
+  <div id="service-detail-modal" data-lenis-prevent class="hidden fixed inset-0 z-[95] bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="modal-pop bg-white w-full sm:max-w-2xl sm:rounded-3xl rounded-t-3xl max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div id="service-detail-body" data-lenis-prevent class="modal-scroll overflow-y-auto flex-1 min-h-0"></div>
+      <div id="service-detail-footer" class="px-5 py-3.5 border-t border-slate-200 bg-white shrink-0"></div>
+    </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL DETAIL JASA BESAR (EXPAND SAAT KARTU JASA DIKLIK)   -->
-  <!-- ========================================================= -->
-  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 modal-backdrop flex items-center justify-center p-4" onclick="closeDetailModal(event)">
-    <div class="bg-white w-full max-w-3xl rounded-3xl overflow-hidden shadow-2xl animate-pop max-h-[90vh] flex flex-col" onclick="event.stopPropagation()">
-      <!-- Gambar Besar Header -->
-      <div class="relative h-64 md:h-72 bg-slate-200 shrink-0">
-        <img id="dmImage" src="" alt="" class="w-full h-full object-cover" />
-        <button onclick="closeDetailModal()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slate-900 font-bold shadow-lg flex items-center justify-center transition">✕</button>
-        <span id="dmBadge" class="absolute top-4 left-4 bg-white/95 text-slate-900 text-xs font-extrabold px-3 py-1.5 rounded-full shadow-md uppercase tracking-wide"></span>
-      </div>
-
-      <!-- Konten Penjelasan Lengkap -->
-      <div class="p-6 md:p-8 overflow-y-auto flex-1">
-        <div class="flex flex-wrap items-center gap-2 text-xs font-bold text-orange-600 uppercase tracking-wider mb-1">
-          <span id="dmCategory"></span>
-          <span>•</span>
-          <span id="dmDuration" class="text-slate-500"></span>
-          <span>•</span>
-          <span id="dmOrders" class="text-slate-500"></span>
-        </div>
-
-        <h2 id="dmTitle" class="text-2xl md:text-3xl font-extrabold text-slate-900"></h2>
-        <p id="dmFullDesc" class="text-slate-600 mt-3 leading-relaxed text-sm md:text-base"></p>
-
-        <div class="mt-6 grid md:grid-cols-2 gap-4">
-          <div class="bg-orange-50/70 border border-orange-100 rounded-2xl p-4">
-            <h4 class="font-bold text-slate-900 text-sm mb-2">Yang Kamu Dapatkan:</h4>
-            <ul id="dmBenefits" class="space-y-1.5 text-sm text-slate-700"></ul>
+  <!-- ════ MULTI-STEP BOOKING MODAL ════ -->
+  <div id="booking-modal" data-lenis-prevent class="hidden fixed inset-0 z-[100] bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-2xl max-h-[94vh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-lift flex flex-col overflow-hidden step-enter">
+      <div class="px-5 pt-4 pb-3 border-b border-slate-200 bg-white shrink-0">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-display text-xl font-extrabold text-ink">Pemesanan Cepat</h2>
+            <p id="step-subtitle" class="text-xs text-slate-500 font-medium">Langkah 1 dari 4 · Pilih layanan &amp; durasi</p>
           </div>
-          <div class="bg-slate-50 border border-slate-200/70 rounded-2xl p-4">
-            <h4 class="font-bold text-slate-900 text-sm mb-2">Catatan Penting:</h4>
-            <ul id="dmNotes" class="space-y-1.5 text-sm text-slate-600"></ul>
-          </div>
+          <button type="button" id="close-booking-btn" class="tap-target w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600" aria-label="Tutup form">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
         </div>
+        <div id="booking-stepper" class="grid grid-cols-4 gap-1.5"></div>
       </div>
+      <div id="booking-body" data-lenis-prevent class="modal-scroll p-5 overflow-y-auto flex-1 min-h-0 bg-paper"></div>
+      <div id="booking-footer" class="px-5 py-3.5 border-t border-slate-200 bg-white shrink-0"></div>
+    </div>
+  </div>
 
-      <!-- Footer Modal Harga & Tombol -->
-      <div class="border-t border-slate-100 px-6 md:px-8 py-4 bg-white flex items-center justify-between gap-4 shrink-0">
+  <!-- ════ TRACKING MODAL ════ -->
+  <div id="tracking-modal" data-lenis-prevent class="hidden fixed inset-0 z-[100] bg-slate-900/55 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-3xl shadow-lift flex flex-col overflow-hidden step-enter">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
         <div>
-          <div class="text-xs text-slate-400 font-semibold">Mulai dari</div>
-          <div id="dmPrice" class="text-2xl font-extrabold text-slate-900"></div>
+          <h2 class="font-display text-lg font-extrabold text-ink">Cek Status Pesanan</h2>
+          <p class="text-xs text-slate-500">Gunakan ID Invoice atau nomor WhatsApp</p>
         </div>
-        <div class="flex items-center gap-2.5">
-          <button id="dmAddBtn" class="bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-5 py-3 rounded-xl transition">
-            + Tambah ke Keranjang
-          </button>
-          <button id="dmOrderNowBtn" class="bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm px-5 py-3 rounded-xl shadow-md shadow-orange-600/20 transition">
-            Pesan Sekarang
-          </button>
+        <button type="button" id="close-tracking-btn" class="tap-target w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div data-lenis-prevent class="modal-scroll p-5 overflow-y-auto flex-1 min-h-0 bg-paper">
+        <form id="tracking-form" class="flex gap-2 mb-3">
+          <input id="track-input" type="text" placeholder="INV-20261219-1042 atau 0812..." class="flex-1 px-4 py-3 rounded-xl bg-white border border-slate-300 text-sm font-mono font-medium outline-none focus:border-ink" />
+          <button type="submit" class="tap-target btn-tactile px-5 py-3 rounded-xl bg-ink hover:bg-slate-800 text-white font-bold text-sm shrink-0">Lacak</button>
+        </form>
+        <div class="flex flex-wrap items-center gap-2 mb-4 text-[11px]">
+          <span class="text-slate-500 font-medium">Contoh:</span>
+          <button type="button" data-sample-track="INV-20261218-1042" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono font-bold text-accent hover:bg-accent-soft">INV-20261218-1042</button>
+          <button type="button" data-sample-track="INV-20261219-2088" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-mono font-bold text-accent hover:bg-accent-soft">INV-20261219-2088</button>
         </div>
+        <div id="tracking-result"></div>
       </div>
     </div>
   </div>
 
-  <!-- ========================================================= -->
-  <!-- MODAL CHECKOUT, PILIH TANGGAL/JAM (TERHUBUNG FIREBASE)    -->
-  <!-- ========================================================= -->
-  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 modal-backdrop flex items-center justify-center p-4" onclick="closeCheckoutModal(event)">
-    <div class="bg-white w-full max-w-2xl rounded-3xl overflow-hidden shadow-2xl animate-pop max-h-[92vh] flex flex-col" onclick="event.stopPropagation()">
-      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
-        <div>
-          <h2 class="text-xl font-extrabold text-slate-900">Detail Pesanan & Jadwal</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Jam berwarna abu-abu berarti sudah terisi oleh pelanggan lain.</p>
-        </div>
-        <button onclick="closeCheckoutModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-700">✕</button>
-      </div>
-
-      <form id="orderForm" class="p-6 overflow-y-auto space-y-5 flex-1">
-        <!-- List Layanan Dipilih -->
-        <div>
-          <label class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Layanan Dipilih</label>
-          <div id="cartList" class="mt-2 space-y-2"></div>
-        </div>
-
-        <!-- Data Pemesan -->
-        <div class="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">Nama Lengkap</label>
-            <input type="text" id="custName" required placeholder="Contoh: Raka Pratama" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/40" />
-          </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1.5">No. WhatsApp</label>
-            <input type="tel" id="custPhone" required placeholder="0812xxxxxxxx" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/40" />
-          </div>
-        </div>
-
-        <!-- Pilih Tanggal -->
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1.5">Pilih Tanggal</label>
-          <input type="date" id="orderDate" required onchange="renderTimeSlots()" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/40" />
-          <p id="fullDayWarning" class="hidden mt-2 text-xs font-bold text-rose-600 bg-rose-50 px-3 py-2 rounded-xl">
-            ⚠️ Tanggal ini ditandai PENUH / LIBUR oleh Admin. Silakan pilih tanggal lain.
-          </p>
-        </div>
-
-        <!-- Pilih Jam (Sinkron Real-time dengan Admin) -->
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-sm font-bold text-slate-700">Pilih Jam Mulai</label>
-            <span class="text-[11px] font-semibold text-slate-400">Tersinkronisasi langsung dengan Admin</span>
-          </div>
-          <div id="timeSlotGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
-          <input type="hidden" id="selectedTime" required />
-        </div>
-
-        <!-- Lokasi & Catatan -->
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1.5">Lokasi Pertemuan / Catatan Khusus</label>
-          <textarea id="custNote" rows="2" placeholder="Contoh: Ketemuan di area Mataram / Lombok Tengah, butuh request khusus..." class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/40"></textarea>
-        </div>
-
-        <!-- Voucher -->
-        <div>
-          <label class="block text-sm font-bold text-slate-700 mb-1.5">Kode Voucher (Opsional)</label>
-          <div class="flex gap-2">
-            <input type="text" id="voucherInput" placeholder="HEMAT10 / BISAKOK15 / DISKON20" class="flex-1 border border-slate-200 rounded-xl px-4 py-2.5 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-orange-500/40" />
-            <button type="button" onclick="applyVoucher()" class="bg-slate-900 text-white text-sm font-bold px-4 py-2.5 rounded-xl">Pakai</button>
-          </div>
-          <p id="voucherMsg" class="text-xs mt-1.5 font-semibold"></p>
-        </div>
-
-        <!-- Ringkasan Harga -->
-        <div class="bg-orange-50/80 border border-orange-100 rounded-2xl p-4 space-y-1.5 text-sm">
-          <div class="flex justify-between text-slate-600">
-            <span>Subtotal</span>
-            <span id="sumSubtotal" class="font-semibold">Rp0</span>
-          </div>
-          <div id="discountRow" class="hidden flex justify-between text-emerald-600">
-            <span>Diskon Voucher</span>
-            <span id="sumDiscount" class="font-semibold">-Rp0</span>
-          </div>
-          <div class="flex justify-between text-slate-900 font-extrabold text-lg pt-2 border-t border-orange-200/70">
-            <span>Total Estimasi</span>
-            <span id="sumTotal">Rp0</span>
-          </div>
-        </div>
-
-        <button type="submit" id="submitOrderBtn" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-orange-600/25 transition">
-          Kirim Pesanan Sekarang
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Toast Sukses -->
-  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-semibold"></div>
-
-  <!-- Firebase Modular SDK (v10) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    // Konfigurasi Firebase BisaKok milikmu
-    const firebaseConfig = {
-      apiKey: "AIzaSyDFfZHStv1GRdOpJrkJlm4V1NZxdzzosKw",
-      authDomain: "bisakok-c56da.firebaseapp.com",
-      databaseURL: "https://bisakok-c56da-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "bisakok-c56da",
-      storageBucket: "bisakok-c56da.firebasestorage.app",
-      messagingSenderId: "125453595476",
-      appId: "1:125453595476:web:e1a284e3f9e8b2abb7cec1",
-      measurementId: "G-CMV781EL16"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-
-    // Daftar Jam Operasional (Bisa diubah sesuai kebutuhan)
-    const ALL_SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
-
-    // Data Jadwal Terisi dari Firebase (Real-time)
-    let bookedSchedules = {};
-    onValue(ref(db, "blockedSlots"), (snapshot) => {
-      bookedSchedules = snapshot.val() || {};
-      if (!document.getElementById("checkoutModal").classList.contains("hidden")) {
-        renderTimeSlots();
-      }
-    });
-
-    // Data Katalog Layanan BisaKok
-    const services = [
-      {
-        id: "pacar-sewaan",
-        title: "Pacar Sewaan",
-        category: "Pendamping",
-        badge: "PALING LARIS",
-        duration: "2 jam",
-        orders: 142,
-        price: 100000,
-        image: "https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=900&q=80",
-        shortDesc: "Pendamping kencan, kondangan, acara keluarga, atau kebutuhan foto profesional.",
-        fullDesc: "Layanan pendampingan profesional untuk berbagai momen spesial seperti kondangan, makan malam, acara keluarga, hingga kebutuhan konten foto. Dijamin ramah, berpenampilan rapi, sopan, dan selalu menyesuaikan suasana acara yang kamu butuhkan.",
-        benefits: [
-          "Tampil rapi & sesuai dress code acara",
-          "Komunikasi ramah, sopan & natural",
-          "Bantu foto-foto aesthetic selama acara",
-          "Privasi identitas 100% terjaga aman"
-        ],
-        notes: [
-          "Area jangkauan fleksibel (diskusi lokasi)",
-          "Murni pendampingan sosial & profesional",
-          "Biaya makan/tiket di luar paket ditanggung pemesan"
-        ]
-      },
-      {
-        id: "teman-jalan",
-        title: "Teman Jalan",
-        category: "Aktivitas",
-        badge: "FAVORIT",
-        duration: "2 jam",
-        orders: 128,
-        price: 75000,
-        image: "https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=80",
-        shortDesc: "Eksplor pantai Lombok, mall, atau kafe favorit tanpa merasa canggung.",
-        fullDesc: "Ingin jalan-jalan ke pantai, mall, atau wisata kuliner tapi tidak ada teman? Tim BisaKok siap menemani eksplorasi tempat seru dengan obrolan asik, plus jadi fotografer dadakan yang sabar buat foto-foto liburanmu.",
-        benefits: [
-          "Teman eksplorasi yang asik & tidak kaku",
-          "Gratis bantuan foto & video pendek",
-          "Rekomendasi spot nongkrong & kuliner",
-          "Durasi fleksibel bisa ditambah di lokasi"
-        ],
-        notes: [
-          "Tiket masuk wisata di luar harga jasa",
-          "Bisa janjian langsung di titik temu",
-          "Pembatalan maksimal H-1"
-        ]
-      },
-      {
-        id: "jemput-antar",
-        title: "Jemput & Antar",
-        category: "Antar & Titip",
-        badge: "CEPAT",
-        duration: "1 jam",
-        orders: 118,
-        price: 35000,
-        image: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80",
-        shortDesc: "Antar-jemput pribadi tepat waktu ke bandara, kampus, kantor, atau acara.",
-        fullDesc: "Butuh transportasi pribadi yang tepat waktu tanpa ribet menunggu? Kami menyediakan jasa antar-jemput ke bandara, kampus, kantor, maupun lokasi acara dengan pengendara berpengalaman dan mengutamakan keselamatan.",
-        benefits: [
-          "Penjemputan tepat waktu sesuai jadwal",
-          "Rute tercepat & aman",
-          "Bisa bantu bawakan barang bawaan ringan",
-          "Update posisi langsung lewat WhatsApp"
-        ],
-        notes: [
-          "Harga dasar untuk jarak dalam kota",
-          "Jarak jauh/bandara menyesuaikan kesepakatan",
-          "Harap cantumkan titik jemput akurat"
-        ]
-      },
-      {
-        id: "titip-antar",
-        title: "Titip & Antar Barang",
-        category: "Antar & Titip",
-        badge: "HEMAT",
-        duration: "45 mnt",
-        orders: 109,
-        price: 25000,
-        image: "https://images.unsplash.com/photo-1526367790999-0150786686a2?auto=format&fit=crop&w=900&q=80",
-        shortDesc: "Belanja titipan, kirim paket mendadak, atau ambil dokumen penting dalam kota.",
-        fullDesc: "Lagi sibuk atau mager keluar rumah? Serahkan urusan belanja titipan, kirim paket kilat dalam kota, atau ambil dokumen penting ke tim BisaKok. Barang dijaga aman dan kami kirimkan foto bukti serah terima.",
-        benefits: [
-          "Proses cepat & langsung jalan",
-          "Foto bukti barang saat diambil & diterima",
-          "Bisa talangin belanjaan (maks. kesepakatan)",
-          "Aman untuk dokumen penting"
-        ],
-        notes: [
-          "Tidak menerima barang terlarang/berbahaya",
-          "Uang belanjaan di luar ongkos jasa",
-          "Cantumkan nama & no. HP penerima"
-        ]
-      },
-      {
-        id: "teman-makan",
-        title: "Teman Makan",
-        category: "Aktivitas",
-        badge: "",
-        duration: "1.5 jam",
-        orders: 94,
-        price: 50000,
-        image: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=80",
-        shortDesc: "Teman ngopi, brunch, atau kuliner malam dengan obrolan santai dan nyambung.",
-        fullDesc: "Mau coba kafe baru, brunch santai, atau berburu kuliner malam tapi bosan makan sendirian? Kami siap jadi teman makan yang seru, santai, dan nyambung diajak ngobrol soal apa saja.",
-        benefits: [
-          "Suasana santai & obrolan mengalir",
-          "Bisa bantu foto menu & outfit kamu",
-          "Tidak main HP sendiri saat menemani",
-          "Cocok untuk ngopi, lunch, atau dinner"
-        ],
-        notes: [
-          "Biaya makanan/minuman masing-masing atau ditraktir",
-          "Pilih tempat makan sesuai seleramu",
-          "Jam malam harap konfirmasi lebih awal"
-        ]
-      },
-      {
-        id: "teman-ngobrol",
-        title: "Teman Ngobrol",
-        category: "Pendamping",
-        badge: "",
-        duration: "1 jam",
-        orders: 86,
-        price: 40000,
-        image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80",
-        shortDesc: "Ruang aman untuk curhat, diskusi ide, atau sekadar teman bicara online/offline.",
-        fullDesc: "Lagi butuh tempat cerita tanpa dihakimi? Atau ingin diskusi ide bisnis, tugas, maupun kehidupan? Layanan Teman Ngobrol hadir sebagai ruang aman yang siap mendengarkan dengan empati secara online (chat/call) maupun ketemu langsung.",
-        benefits: [
-          "100% rahasia & bebas judgment",
-          "Bisa pilih mode online atau offline",
-          "Pendengar aktif & suportif",
-          "Bantu kasih sudut pandang positif jika diminta"
-        ],
-        notes: [
-          "Bukan layanan medis/psikolog klinis",
-          "Durasi bisa diperpanjang jika masih seru",
-          "Pilih topik yang bikin kamu nyaman"
-        ]
-      },
-      {
-        id: "teman-main",
-        title: "Teman Main / Nongkrong",
-        category: "Aktivitas",
-        badge: "",
-        duration: "2 jam",
-        orders: 72,
-        price: 60000,
-        image: "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80",
-        shortDesc: "Partner mabar game, olahraga ringan, atau hangout akhir pekan bersama.",
-        fullDesc: "Butuh partner mabar game favorit, jogging pagi, main badminton, atau sekadar nongkrong santai di akhir pekan? Tim BisaKok siap ikut seru-seruan dengan energi positif.",
-        benefits: [
-          "Seru & kompetitif tapi tetap santai",
-          "Bisa untuk mabar game online/offline",
-          "Cocok untuk teman olahraga ringan",
-          "Jadwal fleksibel pagi sampai malam"
-        ],
-        notes: [
-          "Sebutkan game atau olahraga yang diinginkan",
-          "Biaya sewa lapangan ditanggung bersama/pemesan",
-          "Bawa perlengkapan pribadi masing-masing"
-        ]
-      },
-      {
-        id: "request-lainnya",
-        title: "Request Lainnya",
-        category: "Custom",
-        badge: "FLEKSIBEL",
-        duration: "1 jam",
-        orders: 64,
-        price: 50000,
-        image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=900&q=80",
-        shortDesc: "Kebutuhan khusus yang belum ada di daftar? Ceritakan detailnya, siap diatur.",
-        fullDesc: "Punya permintaan unik yang belum ada di katalog? Misalnya bantu temani belanja kado, antre tiket, dokumentasi acara kecil, atau tugas mendadak lainnya—selama aman dan wajar, tim BisaKok siap membantu.",
-        benefits: [
-          "Bisa disesuaikan 100% dengan kebutuhanmu",
-          "Harga transparan sebelum pengerjaan",
-          "Konsultasi cepat via WhatsApp",
-          "Tim responsif & solutif"
-        ],
-        notes: [
-          "Wajib jelaskan detail di kolom catatan",
-          "Estimasi harga final akan dikonfirmasi Admin",
-          "Tidak menerima permintaan melanggar hukum"
-        ]
-      }
-    ];
-
-    let activeCategory = "Semua";
-    let cart = [];
-    let appliedVoucher = null;
-
-    const formatRp = (num) => "Rp" + Number(num || 0).toLocaleString("id-ID");
-
-    function showToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
-      setTimeout(() => t.classList.add("hidden"), 3000);
-    }
-
-    // Set default tanggal ke hari ini
-    const todayStr = new Date().toISOString().split("T")[0];
-    document.getElementById("orderDate").value = todayStr;
-    document.getElementById("orderDate").min = todayStr;
-
-    window.setCategory = (cat) => {
-      activeCategory = cat;
-      document.querySelectorAll(".cat-btn").forEach(btn => {
-        if (btn.dataset.cat === cat) {
-          btn.className = "cat-btn bg-slate-900 text-white px-4 py-2 rounded-full text-sm font-semibold transition";
-        } else {
-          btn.className = "cat-btn bg-white text-slate-600 hover:bg-orange-50 border border-slate-200 px-4 py-2 rounded-full text-sm font-semibold transition";
-        }
-      });
-      renderServices();
-    };
-
-    window.renderServices = () => {
-      const sort = document.getElementById("sortSelect").value;
-      let list = activeCategory === "Semua" ? [...services] : services.filter(s => s.category === activeCategory);
-      if (sort === "popular") list.sort((a, b) => b.orders - a.orders);
-      if (sort === "price-asc") list.sort((a, b) => a.price - b.price);
-      if (sort === "price-desc") list.sort((a, b) => b.price - a.price);
-
-      const grid = document.getElementById("serviceGrid");
-      grid.innerHTML = list.map(s => {
-        const inCart = cart.some(c => c.id === s.id);
-        return `
-          <div onclick="openDetailModal('${s.id}')" class="card-hover cursor-pointer bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm flex flex-col">
-            <div class="relative h-44 bg-slate-200 overflow-hidden">
-              <img src="${s.image}" alt="${s.title}" class="w-full h-full object-cover transition duration-500 hover:scale-105" />
-              ${s.badge ? `<span class="absolute top-3 left-3 bg-white/95 text-slate-900 text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-sm uppercase">${s.badge}</span>` : ""}
-              <span class="absolute bottom-2.5 right-2.5 bg-slate-900/75 text-white text-[10px] font-semibold px-2.5 py-1 rounded-full">Lihat Detail</span>
-            </div>
-            <div class="p-5 flex-1 flex flex-col">
-              <h3 class="font-extrabold text-slate-900 text-lg">${s.title}</h3>
-              <p class="text-xs text-slate-500 mt-1 line-clamp-2 leading-relaxed">${s.shortDesc}</p>
-              <div class="flex items-center gap-3 mt-3 text-xs text-slate-400 font-semibold">
-                <span>🕒 ${s.duration}</span>
-                <span>↗ ${s.orders} order</span>
-              </div>
-              <div class="mt-auto pt-4 flex items-center justify-between gap-2">
-                <div>
-                  <div class="text-[10px] text-slate-400 font-semibold">Mulai dari</div>
-                  <div class="font-extrabold text-slate-900 text-base">${formatRp(s.price)}</div>
-                </div>
-                <button onclick="event.stopPropagation(); toggleCart('${s.id}')" class="${inCart ? 'bg-orange-600 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'} text-xs font-bold px-3.5 py-2.5 rounded-xl transition">
-                  ${inCart ? "✓ Dipilih" : "+ Tambah"}
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-    };
-
-    // Buka Modal Detail Jasa Besar
-    window.openDetailModal = (id) => {
-      const s = services.find(item => item.id === id);
-      if (!s) return;
-      document.getElementById("dmImage").src = s.image;
-      const badgeEl = document.getElementById("dmBadge");
-      if (s.badge) {
-        badgeEl.textContent = s.badge;
-        badgeEl.classList.remove("hidden");
-      } else {
-        badgeEl.classList.add("hidden");
-      }
-      document.getElementById("dmCategory").textContent = s.category;
-      document.getElementById("dmDuration").textContent = "Estimasi " + s.duration;
-      document.getElementById("dmOrders").textContent = s.orders + " order selesai";
-      document.getElementById("dmTitle").textContent = s.title;
-      document.getElementById("dmFullDesc").textContent = s.fullDesc;
-      document.getElementById("dmPrice").textContent = formatRp(s.price);
-      document.getElementById("dmBenefits").innerHTML = s.benefits.map(b => `<li class="flex gap-2"><span class="text-emerald-600 font-bold">✓</span><span>${b}</span></li>`).join("");
-      document.getElementById("dmNotes").innerHTML = s.notes.map(n => `<li class="flex gap-2"><span class="text-orange-500 font-bold">•</span><span>${n}</span></li>`).join("");
-
-      const addBtn = document.getElementById("dmAddBtn");
-      const inCart = cart.some(c => c.id === s.id);
-      addBtn.textContent = inCart ? "Hapus dari Keranjang" : "+ Tambah ke Keranjang";
-      addBtn.onclick = () => {
-        toggleCart(s.id);
-        closeDetailModal();
-      };
-
-      document.getElementById("dmOrderNowBtn").onclick = () => {
-        if (!cart.some(c => c.id === s.id)) {
-          cart.push(s);
-          updateCartUI();
-        }
-        closeDetailModal();
-        openCheckoutModal();
-      };
-
-      document.getElementById("detailModal").classList.remove("hidden");
-      document.body.classList.add("overflow-hidden");
-    };
-
-    window.closeDetailModal = () => {
-      document.getElementById("detailModal").classList.add("hidden");
-      document.body.classList.remove("overflow-hidden");
-    };
-
-    window.toggleCart = (id) => {
-      const idx = cart.findIndex(c => c.id === id);
-      if (idx > -1) {
-        cart.splice(idx, 1);
-      } else {
-        const s = services.find(item => item.id === id);
-        if (s) cart.push(s);
-        showToast(`"${s.title}" ditambahkan ke pesanan!`);
-      }
-      updateCartUI();
-      renderServices();
-    };
-
-    function updateCartUI() {
-      const count = cart.length;
-      const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
-      const navBadge = document.getElementById("navCartCount");
-      const floatBar = document.getElementById("floatingCart");
-
-      if (count > 0) {
-        navBadge.textContent = count;
-        navBadge.classList.remove("hidden");
-        floatBar.classList.remove("hidden");
-        document.getElementById("floatCount").textContent = count;
-        document.getElementById("floatTotal").textContent = formatRp(subtotal);
-      } else {
-        navBadge.classList.add("hidden");
-        floatBar.classList.add("hidden");
-      }
-    }
-
-    window.openCheckoutModal = () => {
-      renderCartInModal();
-      renderTimeSlots();
-      document.getElementById("checkoutModal").classList.remove("hidden");
-      document.body.classList.add("overflow-hidden");
-    };
-
-    window.closeCheckoutModal = () => {
-      document.getElementById("checkoutModal").classList.add("hidden");
-      document.body.classList.remove("overflow-hidden");
-    };
-
-    function renderCartInModal() {
-      const el = document.getElementById("cartList");
-      if (cart.length === 0) {
-        el.innerHTML = `<div class="text-sm text-slate-400 bg-slate-50 rounded-xl p-3">Belum ada layanan dipilih. Silakan pilih layanan terlebih dahulu.</div>`;
-      } else {
-        el.innerHTML = cart.map(item => `
-          <div class="flex items-center justify-between bg-slate-50 border border-slate-200/70 rounded-xl px-4 py-2.5 text-sm">
-            <div>
-              <div class="font-bold text-slate-900">${item.title}</div>
-              <div class="text-xs text-slate-500">${item.duration} • ${formatRp(item.price)}</div>
-            </div>
-            <button type="button" onclick="toggleCart('${item.id}'); renderCartInModal();" class="text-xs font-bold text-rose-500 hover:text-rose-700">Hapus</button>
-          </div>
-        `).join("");
-      }
-      calculateTotals();
-    }
-
-    window.renderTimeSlots = () => {
-      const date = document.getElementById("orderDate").value;
-      const dayData = bookedSchedules[date] || {};
-      const isFullDay = dayData.fullDay === true;
-      const blockedTimes = dayData.times || {};
-      const selectedInput = document.getElementById("selectedTime");
-      selectedInput.value = "";
-
-      document.getElementById("fullDayWarning").classList.toggle("hidden", !isFullDay);
-      const grid = document.getElementById("timeSlotGrid");
-
-      grid.innerHTML = ALL_SLOTS.map(time => {
-        const isBlocked = isFullDay || blockedTimes[time] === true;
-        if (isBlocked) {
-          return `<button type="button" disabled class="border border-slate-200 bg-slate-100 text-slate-400 text-xs font-bold py-2.5 rounded-xl cursor-not-allowed line-through">${time} (Terisi)</button>`;
-        }
-        return `<button type="button" data-time="${time}" onclick="selectTimeSlot('${time}')" class="slot-btn border border-slate-200 bg-white hover:border-orange-500 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition">${time}</button>`;
-      }).join("");
-    };
-
-    window.selectTimeSlot = (time) => {
-      document.getElementById("selectedTime").value = time;
-      document.querySelectorAll(".slot-btn").forEach(btn => {
-        if (btn.dataset.time === time) {
-          btn.className = "slot-btn border-2 border-orange-600 bg-orange-600 text-white text-xs font-bold py-2.5 rounded-xl shadow-md transition";
-        } else {
-          btn.className = "slot-btn border border-slate-200 bg-white hover:border-orange-500 text-slate-700 text-xs font-bold py-2.5 rounded-xl transition";
-        }
-      });
-    };
-
-    window.applyVoucher = () => {
-      const code = document.getElementById("voucherInput").value.trim().toUpperCase();
-      const msg = document.getElementById("voucherMsg");
-      if (code === "HEMAT10") {
-        appliedVoucher = { code, type: "percent", value: 10 };
-        msg.textContent = "Voucher HEMAT10 berhasil dipakai (Diskon 10%)!";
-        msg.className = "text-xs mt-1.5 font-semibold text-emerald-600";
-      } else if (code === "BISAKOK15") {
-        appliedVoucher = { code, type: "flat", value: 15000 };
-        msg.textContent = "Voucher BISAKOK15 berhasil dipakai (Potongan Rp15.000)!";
-        msg.className = "text-xs mt-1.5 font-semibold text-emerald-600";
-      } else if (code === "DISKON20") {
-        appliedVoucher = { code, type: "percent", value: 20 };
-        msg.textContent = "Voucher DISKON20 berhasil dipakai (Diskon 20%)!";
-        msg.className = "text-xs mt-1.5 font-semibold text-emerald-600";
-      } else {
-        appliedVoucher = null;
-        msg.textContent = "Kode voucher tidak valid.";
-        msg.className = "text-xs mt-1.5 font-semibold text-rose-500";
-      }
-      calculateTotals();
-    };
-
-    function calculateTotals() {
-      const subtotal = cart.reduce((sum, item) => sum + item.price, 0);
-      let discount = 0;
-      if (appliedVoucher && subtotal > 0) {
-        discount = appliedVoucher.type === "percent"
-          ? Math.round(subtotal * (appliedVoucher.value / 100))
-          : Math.min(subtotal, appliedVoucher.value);
-      }
-      const total = Math.max(0, subtotal - discount);
-      document.getElementById("sumSubtotal").textContent = formatRp(subtotal);
-      document.getElementById("sumDiscount").textContent = "-" + formatRp(discount);
-      document.getElementById("discountRow").classList.toggle("hidden", discount === 0);
-      document.getElementById("sumTotal").textContent = formatRp(total);
-      return { subtotal, discount, total };
-    }
-
-    // Kirim Pesanan ke Firebase Realtime Database
-    document.getElementById("orderForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (cart.length === 0) {
-        showToast("Pilih minimal 1 layanan dulu ya!");
-        return;
-      }
-      const time = document.getElementById("selectedTime").value;
-      if (!time) {
-        showToast("Silakan pilih jam yang masih tersedia!");
-        return;
-      }
-
-      const btn = document.getElementById("submitOrderBtn");
-      btn.disabled = true;
-      btn.textContent = "Mengirim pesanan...";
-
-      const date = document.getElementById("orderDate").value;
-      const { subtotal, discount, total } = calculateTotals();
-
-      const newOrder = {
-        customerName: document.getElementById("custName").value.trim(),
-        customerPhone: document.getElementById("custPhone").value.trim(),
-        date,
-        time,
-        note: document.getElementById("custNote").value.trim(),
-        services: cart.map(c => ({ id: c.id, title: c.title, price: c.price })),
-        voucher: appliedVoucher ? appliedVoucher.code : null,
-        subtotal,
-        discount,
-        total,
-        status: "pending",
-        createdAt: Date.now()
-      };
-
-      try {
-        const orderRef = push(ref(db, "orders"));
-        await set(orderRef, newOrder);
-
-        // Otomatis tandai jam tersebut sebagai TERISI di Firebase
-        await set(ref(db, `blockedSlots/${date}/times/${time}`), true);
-
-        cart = [];
-        appliedVoucher = null;
-        document.getElementById("orderForm").reset();
-        document.getElementById("orderDate").value = todayStr;
-        updateCartUI();
-        renderServices();
-        closeCheckoutModal();
-        showToast("✅ Pesanan berhasil dikirim! Admin segera menghubungi via WA.");
-      } catch (err) {
-        console.error(err);
-        showToast("❌ Gagal mengirim pesanan. Cek koneksi internet / rules Firebase.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Kirim Pesanan Sekarang";
-      }
-    });
-
-    renderServices();
-  </script>
+  <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script defer crossorigin="anonymous" src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script defer src="js/firebase-config.js"></script>
+  <script defer src="js/shared.min.js"></script>
+  <script defer src="js/app.min.js"></script>
 </body>
 </html>

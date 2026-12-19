@@ -66,6 +66,7 @@ function getAllReviews() {
           short_description: 'Pendamping kencan, kondangan, acara keluarga, atau kebutuhan foto profesional.',
           price: 100000, duration_minutes: 120, badge: 'Paling Laris',
           icon: 'heart', image_url: 'assets/images/service-teman-jalan.webp',
+          full_description: 'Layanan pendamping personal yang ramah, rapi, dan profesional untuk menemani kamu ke kondangan, acara keluarga, makan malam, atau sesi foto santai. Komunikasi sopan, penampilan rapi sesuai dresscode, dan selalu menjaga privasi serta kenyamananmu.', includes: ['Penampilan rapi & bisa request dresscode', 'Obrolan santai & tidak canggung', 'Bisa bantu dokumentasi foto/video singkat', 'Privasi & batas kenyamanan terjaga 100%'],
           order_count: 142, is_active: true
         },
         {
@@ -73,6 +74,7 @@ function getAllReviews() {
           short_description: 'Eksplor pantai Lombok, mall, atau kafe favorit tanpa merasa canggung.',
           price: 75000, duration_minutes: 120, badge: 'Favorit',
           icon: 'compass', image_url: 'assets/images/hero-cafe.webp',
+          full_description: 'Cocok buat kamu yang ingin menjelajahi pantai Lombok, mall, event, atau kafe favorit tanpa merasa sendirian. Fleksibel mengikuti itinerary kamu dan siap membantu mengabadikan momen terbaik sepanjang perjalanan.', includes: ['Teman eksplor wisata, mall, atau kafe', 'Fleksibel mengikuti rute & jadwal kamu', 'Bonus bantuan foto estetik dengan HP kamu', 'Bebas atur titik jemput di area layanan'],
           order_count: 128, is_active: true
         },
         {
@@ -80,6 +82,7 @@ function getAllReviews() {
           short_description: 'Teman ngopi, brunch, atau kuliner malam dengan obrolan santai dan nyambung.',
           price: 50000, duration_minutes: 90, badge: '',
           icon: 'utensils', image_url: 'assets/images/service-teman-makan.webp',
+          full_description: 'Mau coba kafe baru, brunch akhir pekan, atau kuliner malam tapi malas makan sendirian? BisaKok siap jadi teman makan yang seru, nyambung diajak ngobrol ringan, dan membuat waktu istirahatmu terasa lebih hidup.', includes: ['Teman ngopi, brunch, atau makan malam', 'Suasana obrolan ringan, asyik & nyaman', 'Bisa pilih lokasi di kafe/resto favoritmu', 'Biaya makan masing-masing (kecuali request)'],
           order_count: 94, is_active: true
         },
         {
@@ -87,6 +90,7 @@ function getAllReviews() {
           short_description: 'Antar-jemput pribadi tepat waktu ke bandara, kampus, kantor, atau acara.',
           price: 35000, duration_minutes: 60, badge: 'Cepat',
           icon: 'car', image_url: 'assets/images/service-jemput-antar.webp',
+          full_description: 'Layanan antar-jemput pribadi tepat waktu untuk kebutuhan bandara, kampus, kantor, stasiun, atau lokasi acara. Dijamin tidak telat, komunikasi cepat lewat WhatsApp, dan rute aman.', includes: ['Penjemputan tepat waktu sesuai jam pesanan', 'Konfirmasi lokasi live via WhatsApp', 'Rute aman & kendaraan terawat', 'Tersedia untuk perjalanan dalam maupun luar kota'],
           order_count: 118, is_active: true
         },
         {
@@ -94,6 +98,7 @@ function getAllReviews() {
           short_description: 'Ruang aman untuk curhat, diskusi ide, atau sekadar teman bicara online/offline.',
           price: 40000, duration_minutes: 60, badge: '',
           icon: 'message-square-heart', image_url: 'assets/images/service-teman-ngobrol.webp',
+          full_description: 'Butuh tempat cerita tanpa dihakimi, teman diskusi ide proyek, atau sekadar obrolan ringan? Tersedia secara tatap muka di kafe maupun online lewat chat/call dengan fokus menjaga kerahasiaan ceritamu.', includes: ['Pendengar aktif tanpa menghakimi', 'Bisa pilih mode online atau tatap muka', 'Kerahasiaan cerita dijamin penuh', 'Cocok untuk brainstorming ide atau curhat santai'],
           order_count: 86, is_active: true
         },
         {
@@ -101,6 +106,7 @@ function getAllReviews() {
           short_description: 'Partner mabar game, olahraga ringan, atau hangout akhir pekan bersama.',
           price: 60000, duration_minutes: 120, badge: '',
           icon: 'gamepad-2', image_url: 'assets/images/service-teman-main.webp',
+          full_description: 'Cari partner mabar game, teman olahraga ringan, atau hangout seru di akhir pekan? Siap diajak bermain kompetitif maupun santai dengan energi positif.', includes: ['Partner mabar mobile/PC atau board game', 'Teman olahraga ringan, jalan pagi, atau badminton', 'Vibe santai, sportif & tidak toxic', 'Bisa request jadwal sore atau weekend'],
           order_count: 72, is_active: true
         },
         {
@@ -108,6 +114,7 @@ function getAllReviews() {
           short_description: 'Belanja titipan, kirim paket mendadak, atau ambil dokumen penting dalam kota.',
           price: 25000, duration_minutes: 45, badge: 'Hemat',
           icon: 'package', image_url: 'assets/images/service-titip-antar.webp',
+          full_description: 'Tidak sempat keluar? Titipkan belanjaan, ambil dokumen penting, atau kirim paket mendadak dalam kota dengan update real-time lewat foto & WhatsApp sampai barang tiba dengan aman.', includes: ['Beli titipan makanan/barang sesuai daftar', 'Ambil & antar dokumen penting dengan aman', 'Update foto struk & barang sebelum diantar', 'Cepat & transparan tanpa biaya tersembunyi'],
           order_count: 109, is_active: true
         },
         {
@@ -115,6 +122,7 @@ function getAllReviews() {
           short_description: 'Kebutuhan khusus yang belum ada di daftar? Ceritakan detailnya, siap diatur.',
           price: 50000, duration_minutes: 60, badge: 'Fleksibel',
           icon: 'sparkles', image_url: 'assets/images/service-request-lainnya.webp',
+          full_description: 'Punya kebutuhan unik yang belum tercantum di daftar layanan? Ceritakan detail kebutuhan, lokasi, dan durasinya — tim BisaKok akan bantu menyiapkan solusi yang paling pas untukmu.', includes: ['Jadwal & tugas bisa disesuaikan 100%', 'Estimasi harga transparan sebelum konfirmasi', 'Komunikasi langsung dengan admin via WA', 'Fleksibel untuk kebutuhan personal maupun event'],
           order_count: 64, is_active: true
         }
       ];
@@ -296,7 +304,8 @@ function getAllReviews() {
       function getSlot(dateStr) {
         var slots = getSlotsMap();
         var s = slots[dateStr];
-        if (!s) return { date: dateStr, capacity: 4, booked: 0, is_available: true };
+        if (!s) return { date: dateStr, capacity: 4, booked: 0, blocked_hours: [], is_available: true };
+        if (!Array.isArray(s.blocked_hours)) s.blocked_hours = [];
         return s;
       }
       function getBookings() {

@@ -165,7 +165,7 @@
           var durTxt = s.duration_minutes >= 60 ? (s.duration_minutes / 60).toFixed(s.duration_minutes % 60 ? 1 : 0) + ' jam' : s.duration_minutes + ' mnt';
           var hasImg = !!s.image_url;
           return '<article class="m3-card svc-anim-card group bg-white ' + (isSel ? 'ring-2 ring-accent' : '') + ' rounded-[28px] overflow-hidden flex flex-col justify-between">' +
-            '<div>' +
+            '<div data-detail-svc="' + s.id + '" role="button" tabindex="0" aria-label="Lihat detail ' + esc(s.name) + '" class="cursor-pointer focus:outline-none">' +
               (hasImg
                 ? '<div class="editorial-frame relative aspect-[4/3] bg-slate-100 overflow-hidden">' +
                     '<img src="' + s.image_url + '" alt="' + esc(s.name) + '" width="640" height="480" loading="lazy" decoding="async" class="w-full h-full object-cover" />' +
@@ -181,6 +181,7 @@
                 '<div class="flex items-center gap-3 mt-3 text-[11px] font-medium text-slate-500">' +
                   '<span class="inline-flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i>' + durTxt + '</span>' +
                   '<span class="inline-flex items-center gap-1"><i data-lucide="trending-up" class="w-3.5 h-3.5"></i>' + s.order_count + ' order</span>' +
+                  '<span class="ml-auto text-accent-dark font-semibold inline-flex items-center gap-0.5">Detail <i data-lucide="chevron-right" class="w-3 h-3"></i></span>' +
                 '</div>' +
               '</div>' +
             '</div>' +
@@ -268,6 +269,76 @@
       }
 
       /* ════ MULTI-STEP BOOKING ════ */
+      /* ════ SERVICE DETAIL MODAL ════ */
+      function openServiceDetail(svcId) {
+        var s = SERVICES.find(function (x) { return x.id === svcId; });
+        if (!s) return;
+        var isSel = !!state.selectedIds[s.id];
+        var cat = CATEGORIES.find(function (c) { return c.id === s.category_id; });
+        var durTxt = s.duration_minutes >= 60 ? (s.duration_minutes / 60).toFixed(s.duration_minutes % 60 ? 1 : 0) + ' jam' : s.duration_minutes + ' menit';
+        var rules = getServicePayRules()[s.id] || { methods: ['QRIS', 'DANA', 'COD', 'LATER'], require_dp: false };
+        var payLabels = rules.methods.map(function (m) {
+          var meta = ALL_PAY_METHODS.find(function (x) { return x.id === m; });
+          return meta ? meta.label : m;
+        });
+        var incs = Array.isArray(s.includes) ? s.includes : [];
+
+        document.getElementById('service-detail-body').innerHTML =
+          '<div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">' +
+            (s.image_url ? '<img src="' + s.image_url + '" alt="' + esc(s.name) + '" width="800" height="500" class="w-full h-full object-cover" />' : '') +
+            '<button type="button" id="close-detail-btn" aria-label="Tutup detail layanan" class="tap-target absolute top-4 right-4 w-10 h-10 rounded-full bg-white/95 hover:bg-white text-ink shadow-md flex items-center justify-center"><i data-lucide="x" class="w-5 h-5"></i></button>' +
+            (s.badge ? '<span class="absolute top-4 left-4 text-xs font-bold uppercase tracking-wide px-3 py-1 rounded-full bg-white text-ink shadow-sm">' + esc(s.badge) + '</span>' : '') +
+          '</div>' +
+          '<div class="p-5 sm:p-7 space-y-5">' +
+            '<div>' +
+              '<div class="inline-flex items-center gap-2 text-xs font-semibold text-accent-dark bg-accent-soft px-3 py-1 rounded-full mb-2.5">' +
+                '<span>' + esc(cat ? cat.name : 'Layanan') + '</span> · <span>' + durTxt + '</span> · <span>' + s.order_count + ' order</span>' +
+              '</div>' +
+              '<h2 class="font-display text-2xl sm:text-3xl font-extrabold text-ink leading-tight">' + esc(s.name) + '</h2>' +
+              '<p class="text-sm sm:text-base text-slate-600 mt-2.5 leading-relaxed">' + esc(s.full_description || s.short_description) + '</p>' +
+            '</div>' +
+            (incs.length ? '<div class="bg-paper rounded-2xl p-4 sm:p-5 space-y-2.5">' +
+              '<h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Yang Kamu Dapatkan</h3>' +
+              '<ul class="space-y-2">' + incs.map(function (it) {
+                return '<li class="flex items-start gap-2.5 text-sm text-ink"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i><span>' + esc(it) + '</span></li>';
+              }).join('') + '</ul>' +
+            '</div>' : '') +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<span class="text-xs font-bold text-slate-500 mr-1">Metode bayar:</span>' +
+              payLabels.map(function (lbl) {
+                return '<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">' + esc(lbl) + '</span>';
+              }).join('') +
+              (rules.require_dp ? '<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800">Wajib DP 30%</span>' : '') +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('service-detail-footer').innerHTML =
+          '<div class="flex items-center justify-between gap-3">' +
+            '<div>' +
+              '<div class="text-[11px] text-slate-500 font-medium">Harga mulai</div>' +
+              '<div class="font-mono text-lg sm:text-xl font-bold text-ink">' + rupiah(s.price) + '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<button type="button" data-detail-toggle="' + s.id + '" class="tap-target btn-tactile px-4 py-3 rounded-xl text-xs sm:text-sm font-bold border ' +
+                (isSel ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-white text-ink border-slate-300 hover:border-ink') + '">' +
+                (isSel ? '✓ Dipilih' : '+ Pilih') +
+              '</button>' +
+              '<button type="button" data-detail-book="' + s.id + '" class="tap-target btn-tactile px-5 py-3 rounded-xl bg-accent hover:bg-accent-dark text-white text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">' +
+                '<span>Pesan Sekarang</span><i data-lucide="arrow-right" class="w-4 h-4"></i>' +
+              '</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('service-detail-modal').classList.remove('hidden');
+        lockPageScroll();
+        refreshIcons();
+      }
+      function closeServiceDetail() {
+        var m = document.getElementById('service-detail-modal');
+        if (m) m.classList.add('hidden');
+        unlockPageScroll();
+      }
+
       function openBooking(step) {
         if (typeof step === 'number') state.step = step;
         if (state.step === 5 && !state.lastBooking) state.step = 1;
@@ -363,10 +434,19 @@
             '<div>' +
               '<label class="block text-sm font-bold text-ink mb-2">Slot Jam Mulai</label>' +
               '<div class="grid grid-cols-4 sm:grid-cols-7 gap-2">' +
-                TIME_SLOTS.map(function (t) {
-                  var act = state.time === t;
-                  return '<button type="button" data-time="' + t + '" class="tap-target btn-tactile py-2.5 rounded-xl border font-mono text-xs font-bold ' + (act ? 'bg-accent text-white border-accent' : 'bg-white text-slate-700 border-slate-200 hover:border-ink') + '">' + t + '</button>';
-                }).join('') +
+                (function () {
+                  var curSlot = state.date ? getSlot(state.date) : { blocked_hours: [] };
+                  var blocked = Array.isArray(curSlot.blocked_hours) ? curSlot.blocked_hours : [];
+                  if (state.time && blocked.indexOf(state.time) !== -1) state.time = '';
+                  return TIME_SLOTS.map(function (t) {
+                    var isBlk = blocked.indexOf(t) !== -1;
+                    var act = !isBlk && state.time === t;
+                    if (isBlk) {
+                      return '<button type="button" disabled title="Jam ini sudah terisi" class="py-2 rounded-xl border border-red-100 bg-red-50/70 text-red-400 font-mono text-[11px] font-bold cursor-not-allowed line-through">' + t + '<span class="block font-sans text-[9px] font-semibold no-underline">Penuh</span></button>';
+                    }
+                    return '<button type="button" data-time="' + t + '" class="tap-target btn-tactile py-2.5 rounded-xl border font-mono text-xs font-bold ' + (act ? 'bg-accent text-white border-accent' : 'bg-white text-slate-700 border-slate-200 hover:border-ink') + '">' + t + '</button>';
+                  }).join('');
+                })() +
               '</div>' +
             '</div>' +
             '<div class="space-y-3">' +
@@ -536,7 +616,7 @@
           var ds = state.calYear + '-' + String(state.calMonth + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
           var slot = getSlot(ds);
           var past = dt < today;
-          var full = !past && (!slot.is_available || slot.booked >= slot.capacity);
+          var blkLen = Array.isArray(slot.blocked_hours) ? slot.blocked_hours.length : 0; var full = !past && (!slot.is_available || slot.booked >= slot.capacity || blkLen >= TIME_SLOTS.length);
           var sel = state.date === ds;
           var cls = 'py-2 rounded-lg text-xs font-bold transition ';
           if (sel) cls += 'bg-accent text-white shadow-sm';
@@ -630,6 +710,25 @@
         if ((el = e.target.closest('[data-action="open-tracking"]'))) { openTracking(''); return; }
         if ((el = e.target.closest('[data-copy]'))) { copyText(el.getAttribute('data-copy'), 'Disalin: ' + el.getAttribute('data-copy')); return; }
         if ((el = e.target.closest('[data-cat]'))) { state.category = el.getAttribute('data-cat'); renderCategories(); renderServices(); return; }
+        if ((el = e.target.closest('[data-detail-toggle]'))) {
+          var dsid = el.getAttribute('data-detail-toggle');
+          if (state.selectedIds[dsid]) { delete state.selectedIds[dsid]; showToast('Layanan dihapus'); }
+          else { state.selectedIds[dsid] = true; showToast('Ditambahkan ke pesanan', 'ok'); }
+          renderServices(); openServiceDetail(dsid); return;
+        }
+        if ((el = e.target.closest('[data-detail-book]'))) {
+          var bsid = el.getAttribute('data-detail-book');
+          state.selectedIds[bsid] = true;
+          renderServices();
+          closeServiceDetail();
+          openBooking(2); return;
+        }
+        if (e.target.closest('#close-detail-btn') || e.target.id === 'service-detail-modal') {
+          closeServiceDetail(); return;
+        }
+        if ((el = e.target.closest('[data-detail-svc]')) && !e.target.closest('[data-toggle-svc]')) {
+          openServiceDetail(el.getAttribute('data-detail-svc')); return;
+        }
         if ((el = e.target.closest('[data-toggle-svc]'))) {
           var sid = el.getAttribute('data-toggle-svc');
           if (state.selectedIds[sid]) { delete state.selectedIds[sid]; showToast('Layanan dihapus'); }
@@ -647,10 +746,10 @@
           if (state.selectedAddons[aid]) delete state.selectedAddons[aid]; else state.selectedAddons[aid] = true;
           renderBookingStep(); updateCartBars(); return;
         }
-        if ((el = e.target.closest('[data-cal-date]'))) { state.date = el.getAttribute('data-cal-date'); renderBookingCalendar(); return; }
+        if ((el = e.target.closest('[data-cal-date]'))) { syncInputs(); state.date = el.getAttribute('data-cal-date'); renderBookingStep(); return; }
         if ((el = e.target.closest('[data-time]'))) { state.time = el.getAttribute('data-time'); renderBookingStep(); return; }
-        if ((el = e.target.closest('[data-pay]'))) { state.paymentMethod = el.getAttribute('data-pay'); if (state.lastBooking) { state.lastBooking.payment.method = state.paymentMethod; saveBookings(getBookings().map(function(x){ return x.booking_id===state.lastBooking.booking_id ? state.lastBooking : x; })); } renderBookingStep(); return; }
-        if ((el = e.target.closest('[data-pay-type]'))) { state.paymentType = el.getAttribute('data-pay-type'); if (state.lastBooking) { state.lastBooking.payment.type = state.paymentType; saveBookings(getBookings().map(function(x){ return x.booking_id===state.lastBooking.booking_id ? state.lastBooking : x; })); } renderBookingStep(); return; }
+        if ((el = e.target.closest('[data-pay]'))) { state.paymentMethod = el.getAttribute('data-pay'); if (state.lastBooking) { state.lastBooking.payment.method = state.paymentMethod; saveBookings(getBookings().map(function(x){ return x.booking_id===state.lastBooking.booking_id ? state.lastBooking : x; })); if (window.BK_FB && window.BK_FB.ready) window.BK_FB.updateBookingPayment(state.lastBooking.booking_id, state.lastBooking.payment); } renderBookingStep(); return; }
+        if ((el = e.target.closest('[data-pay-type]'))) { state.paymentType = el.getAttribute('data-pay-type'); if (state.lastBooking) { state.lastBooking.payment.type = state.paymentType; saveBookings(getBookings().map(function(x){ return x.booking_id===state.lastBooking.booking_id ? state.lastBooking : x; })); if (window.BK_FB && window.BK_FB.ready) window.BK_FB.updateBookingPayment(state.lastBooking.booking_id, state.lastBooking.payment); } renderBookingStep(); return; }
         if ((el = e.target.closest('[data-prev-step]'))) { syncInputs(); state.step = Number(el.getAttribute('data-prev-step')); renderBookingStep(); return; }
         if ((el = e.target.closest('[data-track-order]'))) { closeBooking(); openTracking(el.getAttribute('data-track-order')); return; }
         if ((el = e.target.closest('[data-sample-track]'))) { var stid = el.getAttribute('data-sample-track'); document.getElementById('track-input').value = stid; doTrack(stid); return; }
@@ -758,6 +857,7 @@
             created_at: new Date().toISOString()
           };
           var all = getBookings(); all.unshift(booking); saveBookings(all);
+          if (window.BK_FB && window.BK_FB.ready) { window.BK_FB.saveBooking(booking); }
           state.lastBooking = booking;
           state.paymentMethod = defaultMethod;
           state.paymentType = defaultType;
@@ -797,6 +897,7 @@
               created_at: new Date().toISOString()
             };
             var all = getBookings(); all.unshift(booking); saveBookings(all);
+            if (window.BK_FB && window.BK_FB.ready) { window.BK_FB.saveBooking(booking); }
             state.lastBooking = booking;
             state.selectedIds = {}; state.selectedAddons = {}; state.appliedPromo = ''; state.promoInput = '';
             state.step = 5;
@@ -857,7 +958,13 @@
         }
       }
       window.addEventListener('hashchange', checkAdminHash);
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeBooking(); closeTracking(); } });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { closeServiceDetail(); closeBooking(); closeTracking(); }
+        if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.hasAttribute && e.target.hasAttribute('data-detail-svc')) {
+          e.preventDefault();
+          openServiceDetail(e.target.getAttribute('data-detail-svc'));
+        }
+      });
 
       applySiteConfig();
       renderHomePromos();
@@ -867,6 +974,14 @@
       renderFaqs();
       refreshIcons();
       checkAdminHash();
+      if (window.BK_FB && window.BK_FB.ready && window.BK_FB.listenSlots) {
+        window.BK_FB.listenSlots(function (map) {
+          lsSet('bk_schedule_slots', map);
+          if (!document.getElementById('booking-modal').classList.contains('hidden') && state.step === 2) {
+            renderBookingStep();
+          }
+        });
+      }
       /* ════ SKELETON SCREEN ON FILTER/SORT ════ */
       function showSkeletonServices(cb) {
         var grid = document.getElementById('services-grid');
