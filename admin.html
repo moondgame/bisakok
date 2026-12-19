@@ -2,97 +2,339 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="referrer" content="no-referrer" />
-  <meta name="robots" content="noindex, nofollow" />
-  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://wa.me;" />
-  <link rel="icon" type="image/png" href="assets/images/favicon.png" />
-  <link rel="apple-touch-icon" href="assets/images/logo-bisakok.png" />
-  <title>Panel Admin — BisaKok</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script defer crossorigin="anonymous" src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
-  <script src="js/tailwind-config.js"></script>
-  <link rel="stylesheet" href="css/style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — BisaKok</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #F4F5F7; color: #0F172A; }
+    @keyframes slideIn {
+      from { transform: translateX(120%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .notif-pop { animation: slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
 </head>
-<body class="bg-paper text-ink antialiased min-h-screen flex flex-col">
+<body class="min-h-screen">
 
-  <!-- TOAST -->
-  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[130] pointer-events-none opacity-0 transition-all duration-300 bg-ink text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-full shadow-lift flex items-center gap-2 whitespace-nowrap max-w-[92vw] truncate"></div>
+  <!-- Container Notifikasi Real-time -->
+  <div id="notifContainer" class="fixed top-5 right-5 z-50 space-y-3 w-80 max-w-[90vw]"></div>
 
-  <!-- HEADER -->
-  <header class="sticky top-0 z-40 px-4 sm:px-6 py-3 bg-white border-b border-slate-200">
-    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="assets/images/logo-bisakok.webp" alt="BisaKok" width="36" height="36" decoding="async" class="w-9 h-9 rounded-xl object-cover bg-white ring-1 ring-slate-200 shrink-0" />
-        <div class="leading-tight min-w-0">
-          <div class="font-display font-extrabold text-sm sm:text-base text-ink flex items-center gap-2">
-            <span id="header-brand">Bisa<span class="text-accent">Kok</span></span>
-            <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 uppercase tracking-wide">Admin</span>
+  <!-- Top Bar Admin -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center font-extrabold">✓</div>
+        <div>
+          <h1 class="font-extrabold text-base leading-none">BisaKok Admin</h1>
+          <div class="text-[11px] text-emerald-400 font-semibold mt-1 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Terhubung Real-time ke Firebase
           </div>
-          <p class="text-[11px] text-slate-500 truncate">Pesanan, harga jasa, voucher, slot &amp; keamanan</p>
         </div>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <a href="index.html" class="tap-target inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Kembali ke Web</span>
+
+      <div class="flex items-center gap-2.5">
+        <button id="enableAudioBtn" onclick="enableBrowserNotif()" class="bg-slate-800 hover:bg-slate-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-slate-700 transition">
+          🔔 Aktifkan Notifikasi & Suara
+        </button>
+        <a href="index.html" target="_blank" class="bg-orange-600 hover:bg-orange-700 text-xs font-bold px-4 py-2 rounded-xl transition">
+          Buka Web Pelanggan ↗
         </a>
-        <button type="button" id="admin-logout-btn" class="hidden tap-target px-3 py-1.5 rounded-lg bg-red-50 text-red-700 text-xs font-bold hover:bg-red-100 transition">Keluar</button>
       </div>
     </div>
   </header>
 
-  <!-- LOGIN VIEW -->
-  <main id="admin-login-view" class="flex-1 flex items-center justify-center p-4 sm:p-8">
-    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl p-6 shadow-soft">
-      <h1 class="font-display text-xl font-extrabold text-ink">Masuk Admin</h1>
-      <p class="text-xs text-slate-600 mt-1 mb-5 leading-relaxed">Akses terbatas khusus pengelola BisaKok. Dilindungi PBKDF2-SHA256, salt acak, kunci bertingkat &amp; audit log.</p>
-      <label for="admin-pass-inp" class="block text-xs font-bold text-slate-700 mb-1.5">Password Admin</label>
-      <div class="relative mb-2">
-        <input id="admin-pass-inp" type="password" autocomplete="current-password" placeholder="Masukkan password..." class="w-full px-4 py-3 pr-11 rounded-xl border border-slate-300 text-sm outline-none focus:border-ink" />
-        <button type="button" id="admin-pw-toggle" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-ink p-1" aria-label="Tampilkan password"><i data-lucide="eye" class="w-4 h-4"></i></button>
-      </div>
-      <p id="admin-login-err" class="hidden text-xs font-semibold text-red-600 mb-3"></p>
-      <p id="admin-lock-msg" class="hidden text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-3"></p>
-      <button type="button" id="admin-login-btn" class="tap-target btn-tactile w-full mt-2 bg-ink hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-sm disabled:opacity-50 disabled:cursor-not-allowed">Masuk Dashboard</button>
-      <div class="mt-3 text-center">
-        <button type="button" id="admin-forgot-btn" class="text-xs font-semibold text-accent hover:text-accent-dark underline underline-offset-2 transition">Lupa sandi?</button>
-      </div>
-      <div id="admin-forgot-panel" class="hidden mt-4 pt-4 border-t border-slate-200 text-left space-y-3">
-        <div class="text-xs font-bold text-ink">Pemulihan Sandi Admin</div>
-        <p class="text-[11px] text-slate-600 leading-relaxed">Karena website berjalan statis tanpa server backend, reset otomatis lewat email/OTP tidak tersedia demi keamanan. Gunakan salah satu cara di bawah ini:</p>
-        <div class="bg-paper border border-slate-200 rounded-xl p-3 space-y-1.5">
-          <div class="text-[11px] font-bold text-ink">1. Reset Lokal di Browser Kamu</div>
-          <p class="text-[11px] text-slate-600 leading-relaxed">Buka <strong>DevTools → Console</strong> (F12), lalu tempel perintah berikut untuk menghapus sandi custom &amp; kunci lockout di browser ini (kembali ke sandi default awal):</p>
-          <code id="admin-reset-cmd" class="block font-mono text-[10px] bg-white border border-slate-200 rounded-lg p-2 text-ink break-all select-all">localStorage.removeItem('bk_admin_auth');localStorage.removeItem('bk_admin_pass_hash');localStorage.removeItem('bk_admin_lock');location.reload();</code>
-          <button type="button" id="admin-copy-reset-btn" class="tap-target inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-ink text-[11px] font-bold transition">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Perintah Reset
-          </button>
+  <main class="max-w-6xl mx-auto px-4 py-8 grid lg:grid-cols-12 gap-6">
+
+    <!-- Kolom Kiri: Statistik & Daftar Pesanan Masuk -->
+    <section class="lg:col-span-8 space-y-6">
+      <!-- Ringkasan -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+          <div class="text-xs font-bold text-slate-400 uppercase">Total Pesanan</div>
+          <div id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
         </div>
-        <div class="flex flex-col gap-2">
-          <a id="admin-forgot-wa-link" href="https://wa.me/6285924762408?text=Halo%20Admin%20BisaKok%2C%20saya%20meminta%20bantuan%20reset%20sandi%20panel%20admin." target="_blank" rel="noopener noreferrer" class="tap-target inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-3 rounded-xl bg-[#16A34A] hover:bg-[#15803D] text-white text-xs font-bold transition">
-            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Hubungi Pemilik via WhatsApp
-          </a>
-          <button type="button" id="admin-forgot-back-btn" class="text-[11px] font-semibold text-slate-600 hover:text-ink text-center py-1 transition">Kembali ke Login</button>
+        <div class="bg-white rounded-2xl p-4 border border-orange-200/80 shadow-sm">
+          <div class="text-xs font-bold text-orange-600 uppercase">Menunggu</div>
+          <div id="statPending" class="text-2xl font-extrabold text-orange-600 mt-1">0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-sm">
+          <div class="text-xs font-bold text-emerald-600 uppercase">Selesai</div>
+          <div id="statDone" class="text-2xl font-extrabold text-emerald-600 mt-1">0</div>
         </div>
       </div>
-    </div>
+
+      <!-- Daftar Pesanan -->
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="font-extrabold text-lg text-slate-900">Pesanan Masuk</h2>
+          <select id="filterStatus" onchange="renderOrders()" class="text-xs font-bold bg-slate-100 rounded-xl px-3 py-2 outline-none">
+            <option value="all">Semua Status</option>
+            <option value="pending">Pending</option>
+            <option value="accepted">Diterima</option>
+            <option value="done">Selesai</option>
+          </select>
+        </div>
+
+        <div id="ordersList" class="divide-y divide-slate-100 max-h-[68vh] overflow-y-auto">
+          <div class="p-8 text-center text-sm text-slate-400">Memuat pesanan dari Firebase...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kolom Kanan: Manajemen Jadwal / Slot Terisi -->
+    <section class="lg:col-span-4">
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sticky top-24">
+        <h2 class="font-extrabold text-lg text-slate-900">Atur Jadwal & Jam Terisi</h2>
+        <p class="text-xs text-slate-500 mt-1">Tandai tanggal atau jam yang sudah penuh/libur agar pelanggan tidak bisa memesan di slot tersebut.</p>
+
+        <div class="mt-5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Pilih Tanggal</label>
+          <input type="date" id="adminDate" onchange="renderAdminSlots()" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500/40" />
+        </div>
+
+        <!-- Toggle Penuh 1 Hari -->
+        <div class="mt-4 flex items-center justify-between bg-rose-50 border border-rose-100 rounded-2xl p-3.5">
+          <div>
+            <div class="text-sm font-bold text-rose-800">Tandai Libur / Penuh Seharian</div>
+            <div class="text-[11px] text-rose-600">Semua jam di tanggal ini dikunci</div>
+          </div>
+          <input type="checkbox" id="fullDayToggle" onchange="toggleFullDay()" class="w-5 h-5 accent-rose-600 cursor-pointer" />
+        </div>
+
+        <!-- Grid Slot Jam -->
+        <div class="mt-5">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Klik Jam untuk Tandai Terisi / Kosong</div>
+          <div id="adminSlotGrid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 flex items-center gap-4 text-[11px] font-semibold text-slate-500">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400"></span> Tersedia</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-600"></span> Terisi / Tutup</span>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- DASHBOARD VIEW -->
-  <section id="admin-dash-view" class="hidden flex-1 flex flex-col">
-    <div class="bg-white border-b border-slate-200 sticky top-[61px] sm:top-[65px] z-30">
-      <div id="admin-tabs" class="max-w-6xl mx-auto flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 sm:px-6 py-2.5"></div>
-    </div>
-    <div id="admin-panel-body" class="max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1"></div>
-  </section>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, onValue, update, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-  <script defer src="js/shared.min.js"></script>
-  <script defer src="js/admin.min.js"></script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDFfZHStv1GRdOpJrkJlm4V1NZxdzzosKw",
+      authDomain: "bisakok-c56da.firebaseapp.com",
+      databaseURL: "https://bisakok-c56da-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "bisakok-c56da",
+      storageBucket: "bisakok-c56da.firebasestorage.app",
+      messagingSenderId: "125453595476",
+      appId: "1:125453595476:web:e1a284e3f9e8b2abb7cec1",
+      measurementId: "G-CMV781EL16"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const ALL_SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00", "20:00"];
+    const formatRp = (num) => "Rp" + Number(num || 0).toLocaleString("id-ID");
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    document.getElementById("adminDate").value = todayStr;
+
+    let ordersMap = {};
+    let blockedMap = {};
+    let isInitialLoad = true;
+    let soundEnabled = false;
+
+    // Bunyi notifikasi pakai Web Audio API (tanpa perlu file mp3)
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1174, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.25, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } catch (e) {}
+    }
+
+    window.enableBrowserNotif = async () => {
+      soundEnabled = true;
+      playBeep();
+      if ("Notification" in window && Notification.permission !== "granted") {
+        await Notification.requestPermission();
+      }
+      const btn = document.getElementById("enableAudioBtn");
+      btn.textContent = "✅ Notifikasi & Suara Aktif";
+      btn.className = "bg-emerald-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl";
+    };
+
+    function showNewOrderAlert(order) {
+      if (soundEnabled) playBeep();
+
+      // Notifikasi Windows/Android Browser
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification("🔔 Pesanan Baru BisaKok!", {
+          body: `${order.customerName} memesan untuk ${order.date} jam ${order.time} (${formatRp(order.total)})`
+        });
+      }
+
+      // Banner Pop-up di layar Admin
+      const box = document.createElement("div");
+      box.className = "notif-pop bg-slate-900 text-white p-4 rounded-2xl shadow-2xl border-l-4 border-orange-500";
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="text-xs font-extrabold text-orange-400 uppercase">🔔 Pesanan Baru Masuk!</div>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-slate-400 hover:text-white text-xs font-bold">✕</button>
+        </div>
+        <div class="font-bold text-sm mt-1">${order.customerName}</div>
+        <div class="text-xs text-slate-300 mt-0.5">${order.date} • Jam ${order.time}</div>
+        <div class="text-sm font-extrabold text-emerald-400 mt-1">${formatRp(order.total)}</div>
+      `;
+      document.getElementById("notifContainer").prepend(box);
+      setTimeout(() => box.remove(), 8000);
+    }
+
+    // Listen Pesanan Real-time
+    onValue(ref(db, "orders"), (snapshot) => {
+      const data = snapshot.val() || {};
+      const oldKeys = Object.keys(ordersMap);
+      const newKeys = Object.keys(data);
+
+      // Deteksi pesanan baru masuk
+      if (!isInitialLoad) {
+        newKeys.forEach(k => {
+          if (!oldKeys.includes(k)) {
+            showNewOrderAlert(data[k]);
+          }
+        });
+      }
+
+      ordersMap = data;
+      isInitialLoad = false;
+      renderOrders();
+    });
+
+    // Listen Jadwal Terisi Real-time
+    onValue(ref(db, "blockedSlots"), (snapshot) => {
+      blockedMap = snapshot.val() || {};
+      renderAdminSlots();
+    });
+
+    window.renderOrders = () => {
+      const filter = document.getElementById("filterStatus").value;
+      const listEl = document.getElementById("ordersList");
+      const entries = Object.entries(ordersMap).sort((a, b) => (b[1].createdAt || 0) - (a[1].createdAt || 0));
+
+      const totalCount = entries.length;
+      const pendingCount = entries.filter(([, o]) => o.status === "pending").length;
+      const doneCount = entries.filter(([, o]) => o.status === "done").length;
+
+      document.getElementById("statTotal").textContent = totalCount;
+      document.getElementById("statPending").textContent = pendingCount;
+      document.getElementById("statDone").textContent = doneCount;
+
+      const filtered = filter === "all" ? entries : entries.filter(([, o]) => o.status === filter);
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-10 text-center text-sm text-slate-400">Belum ada pesanan di kategori ini.</div>`;
+        return;
+      }
+
+      const statusBadge = (s) => {
+        if (s === "accepted") return `<span class="bg-blue-50 text-blue-700 text-[11px] font-bold px-2.5 py-1 rounded-full">Diterima</span>`;
+        if (s === "done") return `<span class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-1 rounded-full">Selesai</span>`;
+        return `<span class="bg-orange-50 text-orange-700 text-[11px] font-bold px-2.5 py-1 rounded-full">Menunggu</span>`;
+      };
+
+      listEl.innerHTML = filtered.map(([id, o]) => {
+        const waPhone = (o.customerPhone || "").replace(/[^0-9]/g, "").replace(/^0/, "62");
+        const serviceNames = (o.services || []).map(s => s.title).join(", ");
+        const waText = encodeURIComponent(`Halo ${o.customerName}, pesanan BisaKok (${serviceNames}) untuk tanggal ${o.date} jam ${o.time} sudah kami terima!`);
+        return `
+          <div class="p-5 hover:bg-slate-50/80 transition">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-slate-900 text-base">${o.customerName}</span>
+                  ${statusBadge(o.status)}
+                </div>
+                <div class="text-xs text-slate-500 mt-1 font-medium">
+                  📅 ${o.date} • 🕒 Jam ${o.time} • 📞 ${o.customerPhone}
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="font-extrabold text-slate-900 text-base">${formatRp(o.total)}</div>
+                ${o.voucher ? `<div class="text-[11px] text-emerald-600 font-bold">Voucher: ${o.voucher}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="mt-3 bg-slate-100/80 rounded-xl px-3.5 py-2.5 text-xs text-slate-700">
+              <strong>Layanan:</strong> ${serviceNames}
+              ${o.note ? `<div class="mt-1 text-slate-500"><strong>Catatan:</strong> ${o.note}</div>` : ""}
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center gap-2">
+              <a href="https://wa.me/${waPhone}?text=${waText}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">
+                Chat WhatsApp
+              </a>
+              <button onclick="updateOrderStatus('${id}', 'accepted')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">Terima</button>
+              <button onclick="updateOrderStatus('${id}', 'done')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">Selesai</button>
+              <button onclick="deleteOrder('${id}')" class="ml-auto text-xs font-bold text-rose-500 hover:text-rose-700 px-2 py-1">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    };
+
+    window.updateOrderStatus = (id, status) => update(ref(db, `orders/${id}`), { status });
+
+    window.deleteOrder = (id) => {
+      if (confirm("Hapus pesanan ini?")) remove(ref(db, `orders/${id}`));
+    };
+
+    window.renderAdminSlots = () => {
+      const date = document.getElementById("adminDate").value;
+      const dayData = blockedMap[date] || {};
+      const isFull = dayData.fullDay === true;
+      const times = dayData.times || {};
+
+      document.getElementById("fullDayToggle").checked = isFull;
+      const grid = document.getElementById("adminSlotGrid");
+
+      grid.innerHTML = ALL_SLOTS.map(time => {
+        const blocked = isFull || times[time] === true;
+        return `
+          <button onclick="toggleTimeSlot('${date}', '${time}', ${blocked})" class="text-xs font-bold py-2.5 rounded-xl border transition ${
+            blocked
+              ? "bg-rose-600 text-white border-rose-600"
+              : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+          }">
+            ${time}
+          </button>
+        `;
+      }).join("");
+    };
+
+    window.toggleFullDay = () => {
+      const date = document.getElementById("adminDate").value;
+      const checked = document.getElementById("fullDayToggle").checked;
+      set(ref(db, `blockedSlots/${date}/fullDay`), checked ? true : null);
+    };
+
+    window.toggleTimeSlot = (date, time, currentlyBlocked) => {
+      if (currentlyBlocked) {
+        remove(ref(db, `blockedSlots/${date}/times/${time}`));
+      } else {
+        set(ref(db, `blockedSlots/${date}/times/${time}`), true);
+      }
+    };
+  </script>
 </body>
 </html>
